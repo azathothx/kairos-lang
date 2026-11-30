@@ -1,0 +1,13 @@
+premise TSE5 {
+  calendar-system: Gregorian
+  tz: "Asia/Tokyo"
+  source: "test-calendar"
+  asof: 2026-01-05
+  satSun5 = everyDay |> filter(d => weekday(d) == Sat or weekday(d) == Sun)
+  holidays = [2026-01-01, 2026-02-11] covering: 2026..2026
+  nonWorking = satSun5 | holidays
+}
+premise JP5 { calendar-system: Gregorian; calendar: TSE5; tz: "Asia/Tokyo"; wkst: Mon }
+@JP5
+first1 = everyDay |> within(month) |> first
+first1 |> roll(Preceding, on: bizDay) |> takeLast(3, until: 2026-10-22)

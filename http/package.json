@@ -1,6 +1,6 @@
 {
   "name": "kairos-lang-http",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "description": "Stateless HTTP shell for the Kairos schedule definition language — 決めたら、いつでも。Write the rule once; list the dates. Self-hosted evaluation API (list/next/validate) returning the reference implementation's report as is",
   "keywords": [
     "http",

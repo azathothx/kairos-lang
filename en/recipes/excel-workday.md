@@ -1,5 +1,5 @@
 ---
-source_sha: f2dffbbe29da
+source_sha: 3b492e5d6a1c
 ---
 
 # Schedules that are hard to write with Excel's WORKDAY and EOMONTH — do not let an expired holiday table stay silent
@@ -74,12 +74,14 @@ everyDay |> within(month) |> nth(25) |> roll(Preceding, on: bizDay)
 #=> 2026-01-23 2026-02-25 2026-03-25 2026-04-24 2026-05-25 2026-06-25
 #=> 2026-07-24 2026-08-25 2026-09-25 2026-10-23 2026-11-25 2026-12-25
 #~> 範囲外 2026-01-01..2026-01-02（holidays2026 covering 2026-01-01..2026-12-31, asof 2026-01-05）
+#~> 範囲外 2026-12-31..2027-01-01（holidays2026 covering 2026-01-01..2026-12-31, asof 2026-01-05）
 ```
 
 January 25 (Sun) moves to the 23rd (Fri), April 25 (Sat) to the 24th, October 25 (Sun) to the 23rd.
 
-The last line is a one-line note from the language: "if a point landed on January 1, the business day
+The last two lines are notes from the language. The first says: "if a point landed on January 1, the business day
 before it would be outside the holiday table (in 2025)" (the interval `2026-01-01..2026-01-02` excludes its right end, so it is January 1 only).
+The second says: "if a point beyond the table (in 2027) falls on a holiday, it rolls back onto December 31" (December 31 only).
 
 No point of this expression lands there, but the
 expression does not stay silent about an interval that could depend on what lies outside the table.

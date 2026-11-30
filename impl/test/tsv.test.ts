@@ -292,7 +292,7 @@ describe('CLI 実走（サブプロセス）: --tsv の stdout／stderr の割�
     expect(lines[0]).toBe(HEADER);
     expect(rows(lines).map(x => [x[3], x[6]])).toEqual([
       ['2026-11-25', ''], ['2026-12-25', ''],
-      ['2027-01-25', '範囲外 2027-01-01..2027-01-26（holidays2026 covering 2026-01-01..2026-12-31）'],
+      ['2027-01-25', '範囲外 2026-12-31..2027-01-26（holidays2026 covering 2026-01-01..2026-12-31）'],
     ]);
     expect(r.stderr).toContain('# 被覆サマリ');
   });

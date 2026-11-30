@@ -1,5 +1,5 @@
 ---
-source_sha: 3aafff614334
+source_sha: a3ce284bafcf
 ---
 
 # `isOpen` / `bizOpen` / `bizClose` — the business-hours standard derivations
@@ -114,6 +114,11 @@ bizOpen
   alternation check can error falsely (a norm comes once a real case stands — for now, etiquette).
 - **Boundaries are half-open**: at the opening instant the session is open; at the closing instant
   it is not.
+- **Applied to a sequence of days, it decides at the single point where each day starts**:
+  `isOpen(d)` answers for the instant of the point it is given. A day's point is 00:00, so
+  `everyDay |> filter(d => isOpen(d))` asks "which days are open at 00:00" and usually yields zero
+  points (it is not an error). To ask "does this day have any open time", snap the opening points to
+  their days (`bizOpen |> snapTo(day)`).
 - **Coverage**: when the decision depends on annotated intervals of sessionOpens, sessionCloses,
   or nonWorking, it is **out-of-coverage** (filter drops and annotates — past where the
   half-day-close table's covering runs out there is no silent extension. The vessel for F82).

@@ -1,5 +1,5 @@
 ---
-source_sha: cf7372dae3b0
+source_sha: e044b6785a90
 ---
 
 # `roll` — nudge invalid points to valid ones
@@ -89,6 +89,12 @@ month |> last |> roll(Preceding, on: (everyDay |> filter(d => weekday(d) == Fri)
   point vanish without an annotation** (a rule-derived axis counts as fully covered, so the "drop and annotate" rule of ADR-37
   decision 4 — its roll row — does not apply). To narrow to a specific period, `&`
   **after** the roll is the safe form.
+- **Out-of-coverage annotations stand at both edges of the table** (ADR-37 revision 9): with a
+  holiday table that ends in 2026, `roll(Preceding, on: bizDay)` over the whole of 2026 carries two
+  annotations. At the start: "the business day before 1/1 is outside the table". At the end: "if a
+  point beyond the table (in 2027) falls on a holiday, it rolls back onto 12/31". `Following` works
+  in the opposite direction and the annotations stand in the same places. The points do not change.
+  Evaluate a little inside the table and no annotation appears.
 
 - **A point moved across the edge of the evaluation range is not in the output** — evaluated over
   `[2026-08-01, 2026-09-01)`, 8/1 (Sat) rolls to 7/31 under `Preceding`, which is outside the range, so it disappears (the semantics are

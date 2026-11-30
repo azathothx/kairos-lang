@@ -30,6 +30,7 @@ const PAYDAYS_2026 = MONTHS_2026.map(m => oraclePayday(2026, m));
 const GOLDEN_LIST = [
   ...PAYDAYS_2026,
   '# ⚠ 範囲外 2026-01-01..2026-01-02（holidays2026 covering 2026-01-01..2026-12-31）',
+  '# ⚠ 範囲外 2026-12-31..2027-01-01（holidays2026 covering 2026-01-01..2026-12-31）',   // 尾側＝表の先の点が 12/31 へ寄り得る（ADR-37 改訂 9）
   '# 被覆サマリ',
   '#   holidays2026 covering 2026-01-01..2026-12-31 残走路 0 日',
 ];
@@ -59,9 +60,11 @@ describe('cmdList（単体）', () => {
   });
 
   it('区間註釈と被覆サマリ（残走路 0）が載る', () => {
-    expect(rep.results[0].annotations).toHaveLength(1);
+    expect(rep.results[0].annotations).toHaveLength(2);   // 窓頭（歩き込む側）と窓尾（着地の側＝ADR-37 改訂 9）
     expect(rep.results[0].annotations[0]).toMatchObject(
       { kind: 'out-of-coverage', from: '2026-01-01', to: '2026-01-02', source: 'holidays2026' });
+    expect(rep.results[0].annotations[1]).toMatchObject(
+      { kind: 'out-of-coverage', from: '2026-12-31', to: '2027-01-01', source: 'holidays2026' });
     expect(rep.coverage).toHaveLength(1);
     expect(rep.coverage[0].runwayDays).toBe(0);
   });
@@ -78,6 +81,7 @@ describe('cmdList（単体）', () => {
     expect(renderHuman(rep, 'en')).toEqual([
       ...PAYDAYS_2026,
       '# ⚠ 範囲外 2026-01-01..2026-01-02（holidays2026 covering 2026-01-01..2026-12-31）',
+      '# ⚠ 範囲外 2026-12-31..2027-01-01（holidays2026 covering 2026-01-01..2026-12-31）',
       '# coverage summary',
       '#   holidays2026 covering 2026-01-01..2026-12-31 runway 0 days',
     ]);
@@ -97,7 +101,7 @@ describe('cmdNext（単体）', () => {
     const rep = cmdNext(PAYDAY, { from: '2026-11-01', n: 3, horizonYears: 10 });
     expect(rep.results[0].dates).toEqual(['2026-11-25', '2026-12-25', '2027-01-25']);
     expect(rep.results[0].annotations).toHaveLength(1);
-    expect(rep.results[0].annotations[0]).toMatchObject({ from: '2027-01-01', to: '2027-01-26' });
+    expect(rep.results[0].annotations[0]).toMatchObject({ from: '2026-12-31', to: '2027-01-26' });   // 12/31 から＝表の先の点が寄り得る最後の営業日（改訂 9）
     expect(rep.coverage[0].runwayDays).toBe(-25);
   });
 

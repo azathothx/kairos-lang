@@ -1,6 +1,6 @@
 {
-  "kairosLang": "1.1.1",
-  "implSha": "2d2a10d25591",
+  "kairosLang": "1.1.2",
+  "implSha": "ae20aa303def",
   "cases": [
     {
       "id": "doctest/design/40-examples/03-astronomical.md#01",
@@ -2097,7 +2097,7 @@
       "layer": "doctest",
       "origin": "recipes/excel-workday.md 実行例 2",
       "command": "list",
-      "source": "\npremise TSE {\n  calendar-system: Gregorian\n  tz: \"Asia/Tokyo\"\n  source: \"jpx.co.jp/trading-calendar\"\n  asof: 2026-01-05\n  nonWorking = satSun | holidays2026\n}\npremise JP {\n  calendar-system: Gregorian\n  calendar: TSE\n  tz: \"Asia/Tokyo\"\n  wkst: Mon\n}\n@JP\nholidays2026 = [2026-01-01, 2026-01-12, 2026-02-11, 2026-02-23, 2026-03-20, 2026-04-29, 2026-05-03, 2026-05-04, 2026-05-05, 2026-05-06, 2026-07-20, 2026-08-11, 2026-09-21, 2026-09-22, 2026-09-23, 2026-10-12, 2026-11-03, 2026-11-23] covering: 2026..2026\nsatSun = everyDay |> filter(d => weekday(d) == Sat or weekday(d) == Sun)\n# eval: 2026-01-01..2027-01-01\n@JP\neveryDay |> within(month) |> nth(25) |> roll(Preceding, on: bizDay)\n#=> 2026-01-23 2026-02-25 2026-03-25 2026-04-24 2026-05-25 2026-06-25\n#=> 2026-07-24 2026-08-25 2026-09-25 2026-10-23 2026-11-25 2026-12-25\n#~> 範囲外 2026-01-01..2026-01-02（holidays2026 covering 2026-01-01..2026-12-31, asof 2026-01-05）\n",
+      "source": "\npremise TSE {\n  calendar-system: Gregorian\n  tz: \"Asia/Tokyo\"\n  source: \"jpx.co.jp/trading-calendar\"\n  asof: 2026-01-05\n  nonWorking = satSun | holidays2026\n}\npremise JP {\n  calendar-system: Gregorian\n  calendar: TSE\n  tz: \"Asia/Tokyo\"\n  wkst: Mon\n}\n@JP\nholidays2026 = [2026-01-01, 2026-01-12, 2026-02-11, 2026-02-23, 2026-03-20, 2026-04-29, 2026-05-03, 2026-05-04, 2026-05-05, 2026-05-06, 2026-07-20, 2026-08-11, 2026-09-21, 2026-09-22, 2026-09-23, 2026-10-12, 2026-11-03, 2026-11-23] covering: 2026..2026\nsatSun = everyDay |> filter(d => weekday(d) == Sat or weekday(d) == Sun)\n# eval: 2026-01-01..2027-01-01\n@JP\neveryDay |> within(month) |> nth(25) |> roll(Preceding, on: bizDay)\n#=> 2026-01-23 2026-02-25 2026-03-25 2026-04-24 2026-05-25 2026-06-25\n#=> 2026-07-24 2026-08-25 2026-09-25 2026-10-23 2026-11-25 2026-12-25\n#~> 範囲外 2026-01-01..2026-01-02（holidays2026 covering 2026-01-01..2026-12-31, asof 2026-01-05）\n#~> 範囲外 2026-12-31..2027-01-01（holidays2026 covering 2026-01-01..2026-12-31, asof 2026-01-05）\n",
       "from": "2026-01-01",
       "to": "2027-01-01",
       "tz": "Asia/Tokyo",
@@ -2136,6 +2136,13 @@
               {
                 "fromMs": 1767193200000,
                 "toMs": 1767279600001,
+                "source": "holidays2026",
+                "covering": "2026-01-01..2026-12-31",
+                "asof": "2026-01-05"
+              },
+              {
+                "fromMs": 1798642800000,
+                "toMs": 1798729200000,
                 "source": "holidays2026",
                 "covering": "2026-01-01..2026-12-31",
                 "asof": "2026-01-05"
@@ -6789,9 +6796,9 @@
       "layer": "doctest",
       "origin": "skills/kairos-authoring/SKILL.md 実行例 13",
       "command": "list",
-      "source": "\npremise TSE {\n  calendar-system: Gregorian\n  tz: \"Asia/Tokyo\"\n  source: \"jpx.co.jp/trading-calendar\"\n  asof: 2026-01-05\n  nonWorking = satSun | holidays2026\n}\npremise JP {\n  calendar-system: Gregorian\n  calendar: TSE\n  tz: \"Asia/Tokyo\"\n  wkst: Mon\n}\n@JP\nholidays2026 = [2026-01-01, 2026-01-12, 2026-02-11, 2026-02-23, 2026-03-20, 2026-04-29, 2026-05-03, 2026-05-04, 2026-05-05, 2026-05-06, 2026-07-20, 2026-08-11, 2026-09-21, 2026-09-22, 2026-09-23, 2026-10-12, 2026-11-03, 2026-11-23] covering: 2026..2026\nsatSun = everyDay |> filter(d => weekday(d) == Sat or weekday(d) == Sun)\n# eval: 2026-01-05..2027-01-01\n@JP\nmonthEnd |> filter(d => monthNo(d) == 3) |> roll(Preceding, on: bizDay)\n#=> 2026-03-31\n",
+      "source": "\npremise TSE {\n  calendar-system: Gregorian\n  tz: \"Asia/Tokyo\"\n  source: \"jpx.co.jp/trading-calendar\"\n  asof: 2026-01-05\n  nonWorking = satSun | holidays2026\n}\npremise JP {\n  calendar-system: Gregorian\n  calendar: TSE\n  tz: \"Asia/Tokyo\"\n  wkst: Mon\n}\n@JP\nholidays2026 = [2026-01-01, 2026-01-12, 2026-02-11, 2026-02-23, 2026-03-20, 2026-04-29, 2026-05-03, 2026-05-04, 2026-05-05, 2026-05-06, 2026-07-20, 2026-08-11, 2026-09-21, 2026-09-22, 2026-09-23, 2026-10-12, 2026-11-03, 2026-11-23] covering: 2026..2026\nsatSun = everyDay |> filter(d => weekday(d) == Sat or weekday(d) == Sun)\n# eval: 2026-01-05..2026-12-31\n@JP\nmonthEnd |> filter(d => monthNo(d) == 3) |> roll(Preceding, on: bizDay)\n#=> 2026-03-31\n",
       "from": "2026-01-05",
-      "to": "2027-01-01",
+      "to": "2026-12-31",
       "tz": "Asia/Tokyo",
       "expect": {
         "results": [
@@ -6812,7 +6819,7 @@
             "covering": "2026-01-01..2026-12-31",
             "asof": "2026-01-05",
             "concluded": false,
-            "runwayDays": 0
+            "runwayDays": 1
           }
         ],
         "warnings": []
@@ -6994,9 +7001,9 @@
       "layer": "doctest",
       "origin": "skills/kairos-authoring/SKILL.md 実行例 18",
       "command": "list",
-      "source": "\npremise TSE {\n  calendar-system: Gregorian\n  tz: \"Asia/Tokyo\"\n  source: \"jpx.co.jp/trading-calendar\"\n  asof: 2026-01-05\n  nonWorking = satSun | holidays2026\n}\npremise JP {\n  calendar-system: Gregorian\n  calendar: TSE\n  tz: \"Asia/Tokyo\"\n  wkst: Mon\n}\n@JP\nholidays2026 = [2026-01-01, 2026-01-12, 2026-02-11, 2026-02-23, 2026-03-20, 2026-04-29, 2026-05-03, 2026-05-04, 2026-05-05, 2026-05-06, 2026-07-20, 2026-08-11, 2026-09-21, 2026-09-22, 2026-09-23, 2026-10-12, 2026-11-03, 2026-11-23] covering: 2026..2026\nsatSun = everyDay |> filter(d => weekday(d) == Sat or weekday(d) == Sun)\n# eval: 2026-01-05..2027-01-01\n@JP\npayday = everyDay |> filter(d => dayNo(d) == 25) |> roll(Preceding, on: bizDay)\npayday |> takeLast(3, until: 2026-10-22)\n#=> 2026-07-24 2026-08-25 2026-09-25\n",
+      "source": "\npremise TSE {\n  calendar-system: Gregorian\n  tz: \"Asia/Tokyo\"\n  source: \"jpx.co.jp/trading-calendar\"\n  asof: 2026-01-05\n  nonWorking = satSun | holidays2026\n}\npremise JP {\n  calendar-system: Gregorian\n  calendar: TSE\n  tz: \"Asia/Tokyo\"\n  wkst: Mon\n}\n@JP\nholidays2026 = [2026-01-01, 2026-01-12, 2026-02-11, 2026-02-23, 2026-03-20, 2026-04-29, 2026-05-03, 2026-05-04, 2026-05-05, 2026-05-06, 2026-07-20, 2026-08-11, 2026-09-21, 2026-09-22, 2026-09-23, 2026-10-12, 2026-11-03, 2026-11-23] covering: 2026..2026\nsatSun = everyDay |> filter(d => weekday(d) == Sat or weekday(d) == Sun)\n# eval: 2026-01-05..2026-12-31\n@JP\npayday = everyDay |> filter(d => dayNo(d) == 25) |> roll(Preceding, on: bizDay)\npayday |> takeLast(3, until: 2026-10-22)\n#=> 2026-07-24 2026-08-25 2026-09-25\n",
       "from": "2026-01-05",
-      "to": "2027-01-01",
+      "to": "2026-12-31",
       "tz": "Asia/Tokyo",
       "expect": {
         "results": [
@@ -7021,7 +7028,7 @@
             "covering": "2026-01-01..2026-12-31",
             "asof": "2026-01-05",
             "concluded": false,
-            "runwayDays": 0
+            "runwayDays": 1
           }
         ],
         "warnings": []
@@ -8421,6 +8428,222 @@
       }
     },
     {
+      "id": "manifest/annotation-roll-landing-following",
+      "layer": "manifest",
+      "origin": "impl/test/roll-axis-annotation.test.ts: Following・頭側: 表の前の点が、表の最初の営業日へ寄り得る——その日までを註釈する",
+      "command": "list",
+      "source": "premise TSE2 {\n  calendar-system: Gregorian\n  tz: \"Asia/Tokyo\"\n  source: \"test-calendar\"\n  asof: 2026-01-05\n  satSun2 = everyDay |> filter(d => weekday(d) == Sat or weekday(d) == Sun)\n  holidays = [2026-01-01, 2026-02-11] covering: 2026..2026\n  nonWorking = satSun2 | holidays\n}\npremise JP3 { calendar-system: Gregorian; calendar: TSE2; tz: \"Asia/Tokyo\"; wkst: Mon }\n@JP3\nmonthEnd1 = everyDay |> within(month) |> last\nmonthEnd1 |> roll(Following, on: bizDay)\n",
+      "from": "2026-01-01",
+      "to": "2026-01-20",
+      "tz": "Asia/Tokyo",
+      "expect": {
+        "results": [
+          {
+            "points": [],
+            "dates": [],
+            "annotations": [
+              {
+                "fromMs": 1767193200000,
+                "toMs": 1767279600001,
+                "source": "TSE2.holidays",
+                "covering": "2026-01-01..2026-12-31",
+                "asof": "2026-01-05"
+              }
+            ],
+            "uid": "kairos-352045d21895-series@kairos-lang.org"
+          }
+        ],
+        "coverage": [
+          {
+            "source": "TSE2.holidays",
+            "covering": "2026-01-01..2026-12-31",
+            "asof": "2026-01-05",
+            "concluded": false,
+            "runwayDays": 346
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "manifest/annotation-roll-landing-preceding",
+      "layer": "manifest",
+      "origin": "impl/test/roll-axis-annotation.test.ts: Preceding・尾側: 表の先の点が、表の最後の営業日へ寄り得る——その日を註釈する",
+      "command": "list",
+      "source": "premise TSE2 {\n  calendar-system: Gregorian\n  tz: \"Asia/Tokyo\"\n  source: \"test-calendar\"\n  asof: 2026-01-05\n  satSun2 = everyDay |> filter(d => weekday(d) == Sat or weekday(d) == Sun)\n  holidays = [2026-01-01, 2026-02-11] covering: 2026..2026\n  nonWorking = satSun2 | holidays\n}\npremise JP3 { calendar-system: Gregorian; calendar: TSE2; tz: \"Asia/Tokyo\"; wkst: Mon }\n@JP3\nfirst1 = everyDay |> within(month) |> first\nfirst1 |> roll(Preceding, on: bizDay)\n",
+      "from": "2026-12-01",
+      "to": "2027-01-01",
+      "tz": "Asia/Tokyo",
+      "expect": {
+        "results": [
+          {
+            "points": [
+              1796050800000
+            ],
+            "dates": [
+              "2026-12-01"
+            ],
+            "annotations": [
+              {
+                "fromMs": 1798642800000,
+                "toMs": 1798729200000,
+                "source": "TSE2.holidays",
+                "covering": "2026-01-01..2026-12-31",
+                "asof": "2026-01-05"
+              }
+            ],
+            "uid": "kairos-7d342ed072fd-series@kairos-lang.org"
+          }
+        ],
+        "coverage": [
+          {
+            "source": "TSE2.holidays",
+            "covering": "2026-01-01..2026-12-31",
+            "asof": "2026-01-05",
+            "concluded": false,
+            "runwayDays": 0
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "manifest/annotation-shift-axis-degraded",
+      "layer": "manifest",
+      "origin": "impl/test/shift-axis-annotation.test.ts: 表の外で退化した bizDay の上を歩いた着地は、値を出しつつ註釈する",
+      "command": "list",
+      "source": "premise TSE2 {\n  calendar-system: Gregorian\n  tz: \"Asia/Tokyo\"\n  source: \"test-calendar\"\n  asof: 2026-01-05\n  satSun2 = everyDay |> filter(d => weekday(d) == Sat or weekday(d) == Sun)\n  holidays = [2026-01-01, 2026-02-11] covering: 2026..2026\n  nonWorking = satSun2 | holidays\n}\npremise JP3 { calendar-system: Gregorian; calendar: TSE2; tz: \"Asia/Tokyo\"; wkst: Mon }\n@JP3\nmon = everyDay |> filter(d => weekday(d) == Mon)\nmon |> shift(+3, unit: bizDay)\n",
+      "from": "2027-02-01",
+      "to": "2027-02-20",
+      "tz": "Asia/Tokyo",
+      "expect": {
+        "results": [
+          {
+            "points": [
+              1801666800000,
+              1802271600000,
+              1802876400000
+            ],
+            "dates": [
+              "2027-02-04",
+              "2027-02-11",
+              "2027-02-18"
+            ],
+            "annotations": [
+              {
+                "fromMs": 1801407600000,
+                "toMs": 1803049200000,
+                "source": "TSE2.holidays",
+                "covering": "2026-01-01..2026-12-31",
+                "asof": "2026-01-05"
+              }
+            ],
+            "uid": "kairos-0d5cdae62e55-series@kairos-lang.org"
+          }
+        ],
+        "coverage": [
+          {
+            "source": "TSE2.holidays",
+            "covering": "2026-01-01..2026-12-31",
+            "asof": "2026-01-05",
+            "concluded": false,
+            "runwayDays": -50
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "manifest/annotation-shift-axis-gap",
+      "layer": "manifest",
+      "origin": "impl/test/shift-axis-annotation.test.ts: 中抜けの覆域: 抜けを通り抜けた歩きの着地（抜けの先）も註釈される",
+      "command": "list",
+      "source": "premise JPX { calendar-system: Gregorian; tz: \"Asia/Tokyo\"; wkst: Mon }\n@JPX\nax = [2026-03-10, 2026-09-10, 2028-02-10, 2028-06-10, 2028-10-10] covering: 2026..2026, 2028..2028\n([2026-09-10] covering: ..) |> shift(+1, unit: ax)\n",
+      "from": "2028-01-01",
+      "to": "2029-01-01",
+      "tz": "Asia/Tokyo",
+      "expect": {
+        "results": [
+          {
+            "points": [
+              1833721200000
+            ],
+            "dates": [
+              "2028-02-10"
+            ],
+            "annotations": [
+              {
+                "fromMs": 1830265200000,
+                "toMs": 1833721200001,
+                "source": "ax",
+                "covering": "2026-01-01..2026-12-31, 2028-01-01..2028-12-31"
+              }
+            ],
+            "uid": "kairos-5c63a6f02ac1-series@kairos-lang.org"
+          }
+        ],
+        "coverage": [
+          {
+            "source": "(無名テーブル)",
+            "covering": "..",
+            "concluded": true,
+            "runwayDays": null
+          },
+          {
+            "source": "ax",
+            "covering": "2026-01-01..2026-12-31, 2028-01-01..2028-12-31",
+            "concluded": false,
+            "runwayDays": 0
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "manifest/annotation-shift-axis-into-coverage",
+      "layer": "manifest",
+      "origin": "impl/test/shift-axis-annotation.test.ts: 負の n: 覆域の中だけの評価でも、表の外から歩いてきた着地は註釈される",
+      "command": "list",
+      "source": "premise TSE2 {\n  calendar-system: Gregorian\n  tz: \"Asia/Tokyo\"\n  source: \"test-calendar\"\n  asof: 2026-01-05\n  satSun2 = everyDay |> filter(d => weekday(d) == Sat or weekday(d) == Sun)\n  holidays = [2026-01-01, 2026-02-11] covering: 2026..2026\n  nonWorking = satSun2 | holidays\n}\npremise JP3 { calendar-system: Gregorian; calendar: TSE2; tz: \"Asia/Tokyo\"; wkst: Mon }\n@JP3\nmon = everyDay |> filter(d => weekday(d) == Mon)\nmon |> shift(-3, unit: bizDay)\n",
+      "from": "2026-12-25",
+      "to": "2027-01-01",
+      "tz": "Asia/Tokyo",
+      "expect": {
+        "results": [
+          {
+            "points": [
+              1798556400000
+            ],
+            "dates": [
+              "2026-12-30"
+            ],
+            "annotations": [
+              {
+                "fromMs": 1798470000000,
+                "toMs": 1798729200000,
+                "source": "TSE2.holidays",
+                "covering": "2026-01-01..2026-12-31",
+                "asof": "2026-01-05"
+              }
+            ],
+            "uid": "kairos-8516f51f0ef0-series@kairos-lang.org"
+          }
+        ],
+        "coverage": [
+          {
+            "source": "TSE2.holidays",
+            "covering": "2026-01-01..2026-12-31",
+            "asof": "2026-01-05",
+            "concluded": false,
+            "runwayDays": 0
+          }
+        ],
+        "warnings": [
+          "window-clip: shift(-3) 2026-12-28 → 2026-12-23（評価範囲 [from, to) の外へ動いた点は出力に含まれない——範囲を広げて評価する。§7.8）"
+        ]
+      }
+    },
+    {
       "id": "manifest/annotation-shift-transport",
       "layer": "manifest",
       "origin": "impl/test/annotations.test.ts: 註釈区間も n·U 平行移動する（覆域内へ移った先が註釈される）",
@@ -8454,6 +8677,82 @@
           }
         ],
         "warnings": []
+      }
+    },
+    {
+      "id": "manifest/annotation-take-outside-from",
+      "layer": "manifest",
+      "origin": "impl/test/take-anchor-annotation.test.ts: from: が註釈区間より後: 先頭 2 点は註釈なしで確定的に出る——真の表でも同じ 2 点",
+      "command": "list",
+      "source": "premise TSE5 {\n  calendar-system: Gregorian\n  tz: \"Asia/Tokyo\"\n  source: \"test-calendar\"\n  asof: 2026-01-05\n  satSun5 = everyDay |> filter(d => weekday(d) == Sat or weekday(d) == Sun)\n  holidays = [2026-01-01, 2026-02-11] covering: 2026..2026\n  nonWorking = satSun5 | holidays\n}\npremise JP5 { calendar-system: Gregorian; calendar: TSE5; tz: \"Asia/Tokyo\"; wkst: Mon }\n@JP5\nmonthEnd1 = everyDay |> within(month) |> last\nmonthEnd1 |> roll(Following, on: bizDay) |> take(2, from: 2026-03-01)\n",
+      "from": "2026-01-01",
+      "to": "2027-01-01",
+      "tz": "Asia/Tokyo",
+      "expect": {
+        "results": [
+          {
+            "points": [
+              1772377200000,
+              1774882800000
+            ],
+            "dates": [
+              "2026-03-02",
+              "2026-03-31"
+            ],
+            "annotations": [],
+            "uid": "kairos-c074ca8e381f-series@kairos-lang.org"
+          }
+        ],
+        "coverage": [
+          {
+            "source": "TSE5.holidays",
+            "covering": "2026-01-01..2026-12-31",
+            "asof": "2026-01-05",
+            "concluded": false,
+            "runwayDays": 0
+          }
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "id": "manifest/annotation-takelast-outside-until",
+      "layer": "manifest",
+      "origin": "impl/test/take-anchor-annotation.test.ts: until: が註釈区間より前: 直近 3 点は註釈なしで確定的に出る——真の表でも同じ 3 点",
+      "command": "list",
+      "source": "premise TSE5 {\n  calendar-system: Gregorian\n  tz: \"Asia/Tokyo\"\n  source: \"test-calendar\"\n  asof: 2026-01-05\n  satSun5 = everyDay |> filter(d => weekday(d) == Sat or weekday(d) == Sun)\n  holidays = [2026-01-01, 2026-02-11] covering: 2026..2026\n  nonWorking = satSun5 | holidays\n}\npremise JP5 { calendar-system: Gregorian; calendar: TSE5; tz: \"Asia/Tokyo\"; wkst: Mon }\n@JP5\nfirst1 = everyDay |> within(month) |> first\nfirst1 |> roll(Preceding, on: bizDay) |> takeLast(3, until: 2026-10-22)\n",
+      "from": "2026-01-01",
+      "to": "2027-01-01",
+      "tz": "Asia/Tokyo",
+      "expect": {
+        "results": [
+          {
+            "points": [
+              1785423600000,
+              1788188400000,
+              1790780400000
+            ],
+            "dates": [
+              "2026-07-31",
+              "2026-09-01",
+              "2026-10-01"
+            ],
+            "annotations": [],
+            "uid": "kairos-764fe3ca27b4-series@kairos-lang.org"
+          }
+        ],
+        "coverage": [
+          {
+            "source": "TSE5.holidays",
+            "covering": "2026-01-01..2026-12-31",
+            "asof": "2026-01-05",
+            "concluded": false,
+            "runwayDays": 0
+          }
+        ],
+        "warnings": [
+          "window-clip: roll(Preceding) 2026-01-01 → 2025-12-31（評価範囲 [from, to) の外へ動いた点は出力に含まれない——範囲を広げて評価する。§7.8）"
+        ]
       }
     },
     {
@@ -8780,6 +9079,12 @@
               {
                 "fromMs": 1767193200000,
                 "toMs": 1767279600001,
+                "source": "holidays2026",
+                "covering": "2026-01-01..2026-12-31"
+              },
+              {
+                "fromMs": 1798642800000,
+                "toMs": 1798729200000,
                 "source": "holidays2026",
                 "covering": "2026-01-01..2026-12-31"
               }

@@ -1,7 +1,7 @@
 ---
 name: kairos-authoring
 description: How to write a Kairos (schedule definition language) definition from a requirement in plain language. Requirement patterns and their expression patterns, forms to avoid and their fixes, how to read diagnostics, verification. Target: reference implementation 1.1.0 (with the 1.0.12 forms where they differ).
-source_sha: b6321432e366
+source_sha: dfa9d4392583
 ---
 
 # Writing Kairos — from a requirement to a definition (target: reference implementation 1.1.0)
@@ -53,6 +53,7 @@ payday |> roll(Preceding, on: bizDay)
 
 The examples below run under the standard premise (`@JP` = Tokyo, weeks start on Monday, the 2026 holiday table `holidays2026`, `bizDay` = days that are not Saturday, Sunday or a holiday).
 When `roll` at the head of the evaluation range looks before the start of the table, an "out of coverage" annotation appears, so the example ranges start a little inside the table.
+The end is the same: a point beyond the table can roll back onto the table's last business day, so the examples that roll backwards end a little inside the table.
 
 ### 2-1. A weekday every week
 
@@ -178,7 +179,7 @@ bizDay |> within(quarter) |> last
 ```
 
 ```kairos
-# eval: 2026-01-05..2027-01-01
+# eval: 2026-01-05..2026-12-31
 @JP
 monthEnd |> filter(d => monthNo(d) == 3) |> roll(Preceding, on: bizDay)
 #=> 2026-03-31
@@ -233,7 +234,7 @@ Kairos has no word that "returns the remainder". The range `[from, to)` excludes
 ### 2-15. The last N occurrences, and the next N (`takeLast`, `take`)
 
 ```kairos
-# eval: 2026-01-05..2027-01-01
+# eval: 2026-01-05..2026-12-31
 @JP
 payday = everyDay |> filter(d => dayNo(d) == 25) |> roll(Preceding, on: bizDay)
 payday |> takeLast(3, until: 2026-10-22)

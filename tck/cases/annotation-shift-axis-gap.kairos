@@ -1,0 +1,4 @@
+premise JPX { calendar-system: Gregorian; tz: "Asia/Tokyo"; wkst: Mon }
+@JPX
+ax = [2026-03-10, 2026-09-10, 2028-02-10, 2028-06-10, 2028-10-10] covering: 2026..2026, 2028..2028
+([2026-09-10] covering: ..) |> shift(+1, unit: ax)

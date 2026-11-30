@@ -1,5 +1,5 @@
 ---
-source_sha: 80e6a0ce6584
+source_sha: 7c3e11aa3c6a
 ---
 
 # `take` — cut off after the first n points (the COUNT counterpart)
@@ -54,6 +54,11 @@ the expression — 5/12 and 5/19 refill naturally.
   out-of-coverage annotation (making the tentative ranking observable. A cancellation feed's
   coverage tail sits near "now" in practice — the annotation not going away is normal; extending
   the coverage is the correct response).
+- **Annotations before `from:` are not carried.** The count looks only at the input at or after
+  `from:`. An input annotation interval that completes before `from:` does not appear in the output
+  (even for an input that carries an annotation at the table head — `roll(…, on: bizDay)` and the
+  like — the output has no annotation when `from:` lies beyond it. Since 1.1.2; through 1.1.1 that
+  annotation passed through as is. ADR-37 revision 11).
 - "Last N" is [`takeLast`](takeLast.md) (**introduced by ADR-52** — the deferral at ADR-49 time was
   revised once real demand materialized; an explicit `until:` anchor structurally dissolves the
   "covering-dependent" objection).

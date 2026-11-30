@@ -1,5 +1,5 @@
 ---
-source_sha: 55ca7bab7d01
+source_sha: b2b210084ef5
 ---
 
 # Kairos Language Specification — 1. Introduction
@@ -135,5 +135,5 @@ the supply side (Appendix A, A.7).
 7. Representative examples
 
 **Conventions**: naming is final for every word — no placeholders remain (batch naming confirmation F51 and the `rephase` ruling of 2026-07-26; §5.4).
-The rationale for each design decision lives in the design records `20-adr/` (ADR-01 through 55) and
+The rationale for each design decision lives in the design records `20-adr/` (ADR-01 through 65) and
 `10-domain-model.md`; this specification presents only the folded conclusions.

@@ -52,6 +52,7 @@ payday |> roll(Preceding, on: bizDay)
 
 以下の例は、標準の前文（`@JP`＝東京・月曜始まり・2026 年の祝日表 `holidays2026`・`bizDay`＝土日祝を除く日）で動きます。
 評価範囲の先頭で `roll` が表の始まりより前を見ると「範囲外」の註釈が立つので、例の範囲は表の少し内側から始めています。
+終わりも同じです。表の先の点が、表の最後の営業日へ寄って来得るので、手前へ寄せる `roll` の例は表の少し内側で終えています。
 
 ### 2-1. 毎週の曜日
 
@@ -177,7 +178,7 @@ bizDay |> within(quarter) |> last
 ```
 
 ```kairos
-# eval: 2026-01-05..2027-01-01
+# eval: 2026-01-05..2026-12-31
 @JP
 monthEnd |> filter(d => monthNo(d) == 3) |> roll(Preceding, on: bizDay)
 #=> 2026-03-31
@@ -232,7 +233,7 @@ Kairos に「残りを返す」語は無い。範囲 `[from, to)` は右端を�
 ### 2-15. 直近 N 回と、次の N 回（`takeLast`・`take`）
 
 ```kairos
-# eval: 2026-01-05..2027-01-01
+# eval: 2026-01-05..2026-12-31
 @JP
 payday = everyDay |> filter(d => dayNo(d) == 25) |> roll(Preceding, on: bizDay)
 payday |> takeLast(3, until: 2026-10-22)

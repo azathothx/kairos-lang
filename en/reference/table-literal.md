@@ -1,5 +1,5 @@
 ---
-source_sha: 87e269945a18
+source_sha: 3ad07d1aed72
 ---
 
 # Table literal — a stream constant of an instant sequence
@@ -27,7 +27,9 @@ year-limited special days.
   annotations as an **out-of-coverage** provenance, distinguished from an "accidental empty" (I6).
   When omitted, the range is the ends of the sequence. **The ends are inclusive on both sides** —
   in `a..b`, `b` runs to the end of that civil day (`..2027-01-01` **includes** 1/1 = the exclusive
-  end is 00:00 on 1/2), and the year shorthand `2026..2026` is the whole year (ADR-37 decisions
+  end is 00:00 on 1/2), and the year shorthand `2026..2026` is the whole year — a year at the start end means
+  from January 1 of that year, a year at the finish end means through December 31 of that year, and a
+  year and a date may be mixed, as in `2026..2026-06-30` (ADR-37 decisions
   1/9. "`..2027-01-01` stops just short of 1/1" is a misreading — a step actually measured in the
   firing layer's implementation feedback).
 - **The empty table `[] covering: range`** (ADR-45) — the primary form of "**zero points, but the

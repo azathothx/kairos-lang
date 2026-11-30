@@ -29,7 +29,7 @@ Key facts:
 - Scope: the language defines *sets of instants*; firing, retries, and execution management belong to
   the host runtime. "Every N hours since the last completion" decomposes into a pure next-fire
   computation from an injected instant, which is in scope.
-- Reference implementation: TypeScript with zero runtime dependencies; 1058 tests including doctests
+- Reference implementation: TypeScript with zero runtime dependencies; 1089 tests including doctests
   over the documentation and cross-checks against the official ephemeris of the National Astronomical
   Observatory of Japan (NAOJ).
 - Language vs implementation: Kairos is a specification; kairos-lang is its reference implementation,
@@ -110,7 +110,7 @@ dates on any machine (the reference CLI prints them with `kairos list` / `kairos
   machine's zone unless you pass `--tz`.)
 - Misuse is an error, not a wrong date. The message names the operator, says what is wrong and,
   in parentheses, how to fix it. Diagnostics are in Japanese (the canonical language); two real
-  ones from the reference CLI (unchanged since 1.0.2; checked on 1.1.1), with a gloss:
+  ones from the reference CLI (unchanged since 1.0.2; checked on 1.1.2), with a gloss:
   - `shift: 点が軸上にない（先に roll で有効点へ寄せる）` — "shift: the point is not on the
     axis (roll it onto a valid point first)". Raised by `monthEnd |> shift(-3, unit: bizDay)`
     when a month-end falls on a non-business day; the fix is the canonical form above.
@@ -124,7 +124,7 @@ dates on any machine (the reference CLI prints them with `kairos list` / `kairos
 
 Every diagnostic has three parts: `operator: what is wrong（how to fix it. where the rule lives）`.
 The text is Japanese; the reference at the end (I3, ADR-38, §3.3) is the spec's own numbering, so
-the rule can be looked up in the English mirror. Three real ones from the reference CLI (unchanged since 1.0.5; checked on 1.1.1):
+the rule can be looked up in the English mirror. Three real ones from the reference CLI (unchanged since 1.0.5; checked on 1.1.2):
 
 - `roll は規約が必要（I3）——位置引数で Following/Preceding を書くか前文で roll: を宣言` — "roll: a
   convention is required (I3) — write Following/Preceding as the positional argument, or declare
@@ -228,4 +228,4 @@ same paths without the `en/` segment (a hash check keeps the mirror in step).
   Grade 2 writing, Grade 1 operational semantics) and sample questions, every example executed
   against the reference implementation (Japanese)
 - [Design records index](https://raw.githubusercontent.com/azathothx/kairos-lang/main/design/INDEX.md):
-  55 architecture decision records and the full design history (Japanese)
+  65 architecture decision records and the full design history (Japanese)

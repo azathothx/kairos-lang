@@ -1,5 +1,5 @@
 ---
-source_sha: f6b587cebc1a
+source_sha: c0f81c19ab62
 ---
 
 # `takeLast` — cut off after the last n points (recent N)
@@ -66,6 +66,11 @@ tensha |> takeLast(2, until: 2026-08-21) |> at(T07:00)
   annotations — an unknown "more recent" firing could exist. Correct behavior). The coverage head
   with fewer than n points (a feed just started — "not n yet") is likewise observable through
   annotations.
+- **Annotations after `until:` are not carried.** The count looks only at the input at or before
+  `until:`. An input annotation interval that begins after `until:` does not appear in the output
+  (even for an input that carries an annotation at the table tail — `roll(…, on: bizDay)` and the
+  like — the output has no annotation when `until:` lies short of it. Since 1.1.2; through 1.1.1
+  that annotation passed through as is. ADR-37 revision 11).
 - **Windowed input is a static error.** "The last 1 per window" is [`within`](within.md) followed
   by [`last`](last.md); "the last N" is a union of `shift(-k, unit: axis)` from the window
   boundary point (takeLast counts through; a backward in-window ordinal is a recorded adjacent

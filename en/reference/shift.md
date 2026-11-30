@@ -1,5 +1,5 @@
 ---
-source_sha: 1ec9ca0cf8cc
+source_sha: 47d5de6687d2
 ---
 
 # `shift` — move by n units
@@ -80,6 +80,13 @@ To land on a date, add [`snapTo(day)`](snapTo.md) downstream.
   (spec §4.10 transport table). When the image of a coverage gap overlaps the evaluation range,
   an annotation appears even where no points fire — "no points came out" and "the absence is
   trustworthy" are different claims, and the transported annotation carries the latter.
+- **A landing counted along a point-sequence axis depends on the axis's "unknown intervals"**
+  (ADR-37 revision 8): with a holiday table that ends in 2026, `bizDay` in 2027 is a degraded
+  computed value ("not Sat/Sun"). Results of `shift(±n, unit: bizDay)` counted over it carry the
+  out-of-coverage annotation. Near the table's edges it also attaches to landings inside the
+  coverage — a late-December point reached by counting 3 business days back from early 2027
+  changes with the 2027 holidays. The annotation widens by n known business days in the
+  counting direction (spec §4.10 transport table).
 
 - **An out-of-coverage annotation can start on the table's last day**: in the bundled example `jp-holidays.kairos` (table covering 2026..2026) the upper out-of-coverage annotation, which would otherwise start on 2027-01-01, starts on 2026-12-31 — the transported image of
   `shift(-1, unit: day)` and the dependency image of `roll(Following)` each widen it one day backwards, and the union `|` keeps it (the raw table and `shift(+1)` start on 01-01; ADR-37 decision 4, spec §4.10).

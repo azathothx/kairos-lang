@@ -154,3 +154,5 @@ flowchart TD
   セッション用語〈本 ADR 判断 1〉と揃う最も明示的な形）。標準導出の三語 **`bizOpen`・`bizClose`・
   `isOpen`** はそのまま正式名に確定。本文の `opens`/`closes` は当時の記録として不変・現行の字面は
   spec §3.9.1／§5.4 が正本。
+
+追記（2026-11-26・[ADR-57](adr-57-interval-surface.md) 判断 8。実装は 2.0）: 標準導出に **`bizHours`** を足す。要素は、`bizOpen` の各点から、そのセッションが閉まる時まで（判断 2 の半開区間を、要素として出す）。細部は、判断 3 の `bizOpen`・`bizClose` の導出に合わせる。置き場と検査は、`bizOpen`・`bizClose`・`isOpen` と同じ。1.x の語は変わらない。

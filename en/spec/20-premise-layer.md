@@ -1,5 +1,5 @@
 ---
-source_sha: 8083d8b6b690
+source_sha: 925238908975
 ---
 
 # Kairos Language Specification — 3. The Premise Layer
@@ -358,6 +358,7 @@ A premise containing a table literal is `source:` declaration-required leaning. 
 - Consistency of claim and values is a static check — **every element of the sequence must be contained in covering** (a violation is a static error of the same rank as out-of-order and duplicates).
 - Evaluation outside the range flows into the evaluation annotations (I6, §4.10) as an **out-of-coverage** provenance, distinguished from an "accidental empty".
 - When omitted, the range is the ends of the sequence (closed interval) — **the empty table, having no ends, requires an explicit covering:** (omission is a static error with guidance. ADR-45).
+- The ends are inclusive on both sides — in `a..b`, `b` runs to the end of that civil day. A year-only shorthand means from January 1 of that year at the start end, and through December 31 of that year at the finish end (`2026..2026` is the whole year; a year and a date may be mixed, as in `2026..2026-06-30`).
 
 **Open-ended**: `covering: 2021..`, `..2027`, `..` (a claim of **completeness** over all time = produces no annotations; the receptacle for a one-off exclusion table `[2026-01-05] covering: ..`).
 

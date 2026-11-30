@@ -1,5 +1,5 @@
 ---
-source_sha: 7bfd7a5bb64c
+source_sha: f4519fe5a6f2
 ---
 
 # `coincides` — the window-membership predicate
@@ -13,7 +13,7 @@ source_sha: 7bfd7a5bb64c
 the compared candidates `hits`/`anyIn`/`sharesWindow` were not adopted)
 
 <p align="center"><img src="../../assets/figures/out-of-coverage-edges.svg" width="880"
-  alt="Out-of-coverage annotations when a 2026 holiday table (covering 2026-01-01..2026-12-31) is evaluated over the whole of 2026, on a number line with both ends of the year enlarged. In the head region, rolling the 25th payday with Preceding may depend on the business day before 1/1 (outside the table), giving ⚠ out-of-coverage 2026-01-01..2026-01-02; in the tail region, rolling the 30th payday with Following may depend on the business day after 12/31, giving ⚠ out-of-coverage 2026-12-31..2027-01-01. All 12 points are settled; only the annotation runs alongside."></p>
+  alt="Out-of-coverage annotations when a 2026 holiday table (covering 2026-01-01..2026-12-31) is evaluated over the whole of 2026, on a number line with both ends of the year enlarged. In the head region, rolling the 25th payday with Preceding may depend on the business day before 1/1 (outside the table), giving ⚠ out-of-coverage 2026-01-01..2026-01-02; in the tail region, rolling the 30th payday with Following may depend on the business day after 12/31, giving ⚠ out-of-coverage 2026-12-31..2027-01-01. Both expressions carry both annotations: the opposite edge is where a point outside the table may roll onto the edge business day. All 12 points are settled; only the annotation runs alongside."></p>
 
 ## Meaning
 

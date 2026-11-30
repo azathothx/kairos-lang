@@ -12,7 +12,7 @@ for every 1.0 word** — the last placeholder `shiftBoundary` was settled as **`
 (see the [changelog](../../spec/CHANGELOG.md#v1-1), Japanese).
 
 Expressiveness is validated against 20 well-known schedule families
-(`design/40-examples/`) and by the reference implementation (`impl/`, 1058 tests); no "unwritable structure" remains. All remaining
+(`design/40-examples/`) and by the reference implementation (`impl/`, 1089 tests); no "unwritable structure" remains. All remaining
 homework items are catalogued in `design/90-open-questions.md`, and none of them changes the semantics.
 
 For the RC-by-RC history, see the [changelog](../../spec/CHANGELOG.md) (Japanese).
@@ -44,5 +44,5 @@ claim / asof as a version identifier / URLs and versions / how to extend / four 
 - Standard premises — Gregorian, Fiscal, ISOWeek: [`stdlib/`](../stdlib/README.md)
   ([日本語](../../stdlib/README.md)). Kyureki (the Japanese lunisolar calendar) is
   [Japanese-only](../../stdlib/kyureki.md) — data-heavy, not mirrored.
-- Design records — 55 ADRs, domain model, expressiveness studies: [`design/INDEX.md`](../../design/INDEX.md) (Japanese)
+- Design records — 65 ADRs, domain model, expressiveness studies: [`design/INDEX.md`](../../design/INDEX.md) (Japanese)
 - The English overview with the capability comparison table is in the repository [README](../../README.md).

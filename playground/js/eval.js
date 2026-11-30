@@ -690,23 +690,28 @@ function rollImageAnn(ann, axis, conv) {
         return j >= 0 ? { ...a, from: Math.min(a.from, axis[j]) } : { ...a, from: -Infinity };
     }));
 }
-/** 軸の註釈区間の依存像（ADR-37 判断 4 roll 行）: 規約の逆方向へ直前（Following）／
- *  直後（Preceding）の既知軸点まで拡張——その帯の入力は未知の軸点へ着地し得た。
+/** 軸の註釈区間の依存像（ADR-37 判断 4 roll 行・改訂 9＝F164）: 区間を両側へ、最寄りの既知軸点まで拡張する。
+ *  - 歩き込む側（規約の逆方向）: 直前（Following）／直後（Preceding）の既知軸点まで——その帯の入力は未知の軸点へ着地し得た。
+ *  - 着地の側（規約の方向）: 区間を抜けた先の最初の既知軸点まで（その点を含む）——区間の中の入力は、真の軸に点が無ければ
+ *    そこへ寄る。分かっている軸（退化した計算値）では区間の中に留まっていても同じ。旧形はこの側を広げず、表の端の
+ *    すぐ外の点が端の既知軸点へ寄る着地が、註釈なしで欠けていた（F164）。
+ *  Following と Preceding で 2 つの側が入れ替わるので、広げ方は規約によらない。
  *  軸が空（点ゼロのテーブル等・F99）でも一般則がそのまま働く——既知軸点が無ければ帯は ±∞ へ
  *  広がり、開端 covering（完結主張）なら axisAnn が空で拡張対象なし＝註釈なしの空が保存される */
-function dependImageAnn(axisAnn, axis, conv) {
-    return normAnn(axisAnn.map(a => {
-        if (conv === 'Following') {
-            if (a.from === -Infinity)
-                return { ...a };
-            const j = ptUpperBound(axis, a.from - 1) - 1; // 直前の既知軸点（< a.from の最後）
-            return j >= 0 ? { ...a, from: Math.min(a.from, axis[j]) } : { ...a, from: -Infinity };
-        }
+function dependImageAnn(axisAnn, axis) {
+    const back = (a) => {
+        if (a.from === -Infinity)
+            return a.from;
+        const j = ptUpperBound(axis, a.from - 1) - 1;
+        return j >= 0 ? Math.min(a.from, axis[j]) : -Infinity;
+    };
+    const fwd = (a) => {
         if (a.to === Infinity)
-            return { ...a };
-        const j = ptUpperBound(axis, a.to - 1); // 直後の既知軸点（≥ a.to の最初）
-        return j < axis.length ? { ...a, to: Math.max(a.to, axis[j] + 1) } : { ...a, to: Infinity };
-    }));
+            return a.to;
+        const j = ptUpperBound(axis, a.to - 1);
+        return j < axis.length ? Math.max(a.to, axis[j] + 1) : Infinity;
+    };
+    return normAnn(axisAnn.map(a => ({ ...a, from: back(a), to: fwd(a) })));
 }
 /** shift（窓語 unit）の平行移動像: 区間端を同じ窓添字ずらしで写す（過大近似可）。
  *  実体化範囲外の端は ±∞ でなく端別に挟む（F106）——旧形の「外→安全側 ±∞」は、紀元より前へ
@@ -763,6 +768,36 @@ function shiftAnnByAxis(ann, axis, n) {
         const toBase = a.to === Infinity ? Infinity
             : step(ptUpperBound(axis, a.to - 1) - 1 + n); // 区間内最後の軸点から n 歩
         return { ...a, from, to: toBase === Infinity ? Infinity : toBase + 1 };
+    }));
+}
+/** shift（点列軸 unit）の軸の註釈区間の依存像（ADR-37 改訂 8・F163）: 区間を n の向きへ、区間の先の |n| 個目の既知軸点まで拡張する。
+ *  軸の註釈区間 a の中は、軸点の有無が未知（退化した計算値は出ている）。歩きが a に触れた点は、数えが真の軸とずれ得る——
+ *  a の中から出た歩きも、a を通り抜けた歩きも同じ。a を「最後に触れた註釈区間」とすると、a の先で踏む軸点は既知で
+ *  高々 |n| 個なので、着地は a の中か、a の先の |n| 個目の既知軸点までに収まる（分かっている軸でも真の軸でも）。
+ *  n = 0 は a のまま（所属だけを読む）。既知軸点が足りなければ ±∞（過大近似）。
+ *  延ばすのは着地の側だけ。a へ歩き込む入力の帯（n の逆向き）は延ばさない——その帯の着地は a の中か先で、上の包に入る。
+ *  生成子由来の軸（endless）で、区間が実体化の範囲の外だけにあるときは延ばさない——実体化された歩きはその区間に
+ *  届かない（判断 8 の実装地平線の領分。F106 と同じ抑え方） */
+function shiftDependAnn(axisAnn, axis, n, endless) {
+    if (n === 0)
+        return normAnn(axisAnn);
+    const k = Math.abs(n);
+    return normAnn(axisAnn.map(a => {
+        if (n < 0) { // 着地は手前: a.from より前の k 個目の既知軸点まで
+            if (a.from === -Infinity)
+                return { ...a };
+            const i0 = ptLowerBound(axis, a.from); // a.from 以上の最初の軸点
+            if (endless && i0 >= axis.length)
+                return { ...a }; // 実体化の先だけにある区間
+            const i = i0 - k;
+            return { ...a, from: i >= 0 ? Math.min(a.from, axis[i]) : -Infinity };
+        }
+        if (a.to === Infinity)
+            return { ...a }; // 着地は先: a.to 以上の k 個目の既知軸点まで（その点を含む）
+        if (endless && axis.length > 0 && a.to < axis[0])
+            return { ...a }; // 実体化の下限より前だけにある区間
+        const j = ptLowerBound(axis, a.to) + k - 1;
+        return { ...a, to: j < axis.length ? Math.max(a.to, axis[j] + 1) : Infinity };
     }));
 }
 /** snapTo の註釈の像: 端点を属する窓の先頭へ床処理（覆域の端を窓粒度で解決する操作形） */
@@ -3644,8 +3679,8 @@ export class Evaluator {
                     }
                     continue; // ③完結データ（開端 covering）の正当な尽き→註釈なしの空（ADR-15）
                 }
-                // 出力註釈＝入力註釈の像 ∪ 軸の註釈区間の依存像（判断 4 の roll 行）
-                const ann = annUnion(rollImageAnn(stream.ann, axis, conv), dependImageAnn(axisS.ann, axis, conv));
+                // 出力註釈＝入力註釈の像 ∪ 軸の註釈区間の依存像（判断 4 の roll 行。依存像は両側＝改訂 9）
+                const ann = annUnion(rollImageAnn(stream.ann, axis, conv), dependImageAnn(axisS.ann, axis));
                 return { ...stream, pts: [...new Set(pts)].sort((a, b) => a - b), ann };
             }
             case 'shift': {
@@ -3727,8 +3762,10 @@ export class Evaluator {
                         }
                         continue; // ③完結の尽き
                     }
-                    // 判断 4: 入力註釈 ∪ 軸上 n 歩の平行移動像（満了 90 日前通知の漏れを塞ぐ側）
-                    ann = annUnion(stream.ann, shiftAnnByAxis(stream.ann, axis, n), extra);
+                    // 判断 4: 入力註釈 ∪ 軸上 n 歩の平行移動像（満了 90 日前通知の漏れを塞ぐ側）∪ 軸の註釈区間の依存像（改訂 8）。
+                    // 依存像が無いと、表の外で退化した軸（bizDay）の上を歩いた着地が註釈なしで出る——着地が軸の中にある限り、
+                    // 上の②（extra）は軸の註釈を読まない。extra は依存像に含まれるが、②の出どころとして残す
+                    ann = annUnion(stream.ann, shiftAnnByAxis(stream.ann, axis, n), shiftDependAnn(axisS.ann, axis, n, axisS.endless), extra);
                 }
                 return { ...stream, pts: pts.sort((a, b) => a - b), align, ann };
             }
@@ -3881,7 +3918,9 @@ export class Evaluator {
                 // take 固有の縮小——第 n 点が交差より前に確定したら、確定後に始まる註釈は輸送しない
                 // （出力は入力の先頭 n 点にしか依存しない＝n 到達後は正当な空・ADR-37 判断 2）
                 const settled = pts.length === n ? pts[n - 1] : Infinity;
-                const relevant = stream.ann.filter(a => a.from <= settled);
+                // 錨の外側（ADR-37 改訂 11・F165）: from: より前で完結する註釈区間は輸送しない——数えは from: 以後の
+                // 入力しか見ない（条件なし。半開区間 [from, to) は to ≤ from: なら from: 以後の点を含まない）
+                const relevant = stream.ann.filter(a => a.from <= settled && a.to > anchor);
                 const tails = relevant.filter(a => a.to > anchor)
                     .map(a => ({ ...a, from: Math.max(a.from, anchor), to: Infinity }));
                 // 出力は静的有限（≤ n）＝ADR-39 の有限性分類（ADR-52 の検証で判明した素通しを修正）
@@ -3919,7 +3958,9 @@ export class Evaluator {
                 // 註釈区間は輸送しない（出力は [第 n 点, until] の入力にしか依存しない。交差があれば当該
                 // 区間の head 拡幅 (-∞, …) が過去側を覆うため、この filter は過小近似にならない）
                 const settledL = pts.length === n ? pts[0] : -Infinity;
-                const relevantL = stream.ann.filter(a => a.to >= settledL);
+                // 錨の外側（ADR-37 改訂 11・F165）: until: より後に始まる註釈区間は輸送しない——数えは until: 以前
+                // （until: の点を含む）の入力しか見ない（条件なし。from = until: の区間は until: の点を含むので残す）
+                const relevantL = stream.ann.filter(a => a.to >= settledL && a.from <= until);
                 const heads = relevantL.filter(a => a.from <= until)
                     .map(a => ({ ...a, from: -Infinity, to: Math.min(a.to, until) }));
                 return { ...stream, pts, ann: annUnion(relevantL, heads), endless: false };

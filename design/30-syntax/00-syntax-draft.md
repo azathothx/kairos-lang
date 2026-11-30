@@ -5,6 +5,8 @@
 
 **1.1 RC の草稿（2026-10-18）**: [10 `labelOrdinal`](10-rc-1.1-labelOrdinal.md)・[11 `since`／`before`](11-rc-1.1-since-before.md)・[12 相互整合と決める論点の一覧](12-rc-1.1-decisions.md)——2026-10-19 に確定し、[ADR-54](../20-adr/adr-54-label-ordinal.md)・[ADR-55](../20-adr/adr-55-point-order-since-before.md)（2026-10-21）に起こした。候補設計は §1.34・§1.35。
 
+**2.0 の草稿（2026-11-25・判断前）**: [13 区間集合——決める論点の一覧](13-rc-2.0-interval-sets.md)。発端は 90-open 3-20。型・要素・演算・「不明」の論理は [ADR-56](../20-adr/adr-56-elements-as-intervals.md)（確定 2026-11-25・実装は 2.0）に起こした。語の綴り・`at` の定義・端・出口・版は [14 区間の表面](14-rc-2.0-surface.md)（2026-11-26）を経て、[ADR-57](../20-adr/adr-57-interval-surface.md)（確定 2026-11-26・実装は 2.0）に起こした。端と範囲の書き方の棚卸しは [15 端と範囲の表記](15-rc-2.0-notation.md)（2026-11-26）を経て、[ADR-58](../20-adr/adr-58-interval-or-instant-by-premise.md) から [ADR-65](../20-adr/adr-65-covering-by-instants.md)（確定 2026-11-28・実装は 2.0）に起こした。
+
 本書は本体層の構文の作業中ドラフト。記法はすべて暫定（仮称）であり、確定した事項と未確定の事項を区別して記す。
 根拠は各 ADR。
 
