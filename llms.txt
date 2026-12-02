@@ -224,8 +224,8 @@ same paths without the `en/` segment (a hash check keeps the mirror in step).
   https://kairos-lang.org/en/playground/ (Japanese UI: https://kairos-lang.org/playground/)
 - Calendar page (fill in an everyday schedule, see it month by month, print it or import it as .ics;
   the expression is assembled behind the page): https://kairos-lang.org/en/calendar/ (Japanese: https://kairos-lang.org/calendar/)
-- [Kairos exam — study materials](https://exam.kairos-lang.org/): graded textbooks (Grade 3 reading,
+- [Kairos exam — study materials](https://exam.kairos-lang.org/en/): graded textbooks (Grade 3 reading,
   Grade 2 writing, Grade 1 operational semantics) and sample questions, every example executed
-  against the reference implementation (Japanese)
+  against the reference implementation (English mirror; Japanese originals, canonical: https://exam.kairos-lang.org/)
 - [Design records index](https://raw.githubusercontent.com/azathothx/kairos-lang/main/design/INDEX.md):
   65 architecture decision records and the full design history (Japanese)

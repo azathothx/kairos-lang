@@ -253,7 +253,8 @@ including cross-checks against the official ephemeris of the National Astronomic
 
 Study materials for the Kairos language exam — graded textbooks (reading, writing, operational
 semantics) and sample questions, every example executed against the reference implementation — live at
-[exam.kairos-lang.org](https://exam.kairos-lang.org/) (Japanese).
+[exam.kairos-lang.org](https://exam.kairos-lang.org/en/) (English mirror; the
+[Japanese originals](https://exam.kairos-lang.org/) are canonical).
 
 ## License
 
