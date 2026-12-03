@@ -8,6 +8,8 @@
 **Kairos** は、汎用スケジューラのためのスケジュール定義言語である。連続時間軸という基底（**Chronos**）から、
 発報すべき意味ある時点（*kairos*）の集合を紡ぐ。
 
+Kairos はジョブを動かさない。その代わり、動くべき日時を範囲の全部、待たずにその場で返す。
+
 ```text
 premise JP { calendar-system: Gregorian; tz: "Asia/Tokyo"; wkst: Mon }
 

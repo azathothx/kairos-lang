@@ -15,6 +15,9 @@ should happen*. It goes beyond cron-style patterns: schedules like "3 business d
 "the first business day on or after February 1", or dates derived from the lunisolar calendar are all
 first-class expressions.
 
+Kairos doesn't run jobs. In exchange, it lists every instant a rule should fire, over any range, right
+away — no waiting for the day to come.
+
 ```text
 premise US { calendar-system: Gregorian; tz: "America/New_York"; wkst: Sun }
 
