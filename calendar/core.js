@@ -5,7 +5,8 @@
 // `e=<例の id>&v=<穴の値をカンマで>` を添える。祝日表は Playground の例と同じ「例の資産」（JP_PREMISE／US_PREMISE）を import する。
 // 純関数（EXAMPLES・buildSource・monthsIn・gridCells・plainWarning・calendarHash …）は DOM を触らない＝impl/test から直接呼べる。
 import { run, formatAnnotation } from '../playground/js/index.js';
-import { buildIcs, b64d, shareHash, rollingWindow, isPhoneLike, JP_PREMISE, US_PREMISE } from '../playground/core.js';
+import { buildIcs, b64d, b64e, shareHash, rollingWindow, isPhoneLike, JP_PREMISE, US_PREMISE } from '../playground/core.js';
+import { normalizeCrontab, cronPlan, cronTitle, verifyCron, estimatePoints, restateCron, restateGain, MAX_TIMES, MAX_POINTS } from './cron.js';
 import { IMPL_SOURCE_SHA, IMPL_VERSION } from '../playground/js/build-info.js';
 
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -27,15 +28,22 @@ const fmtTime = t => t.replace(/^0/, '');
 const tlit = t => `T${t}`;
 const wdFilter = wd => `everyDay |> filter(d => weekday(d) == ${wd})`;
 
-// 穴（フォームの項目）の型: select＝選択肢〈[値, 表示]〉・time＝HH:MM・check＝オン／オフ（値は '1'／'0'）
+// 穴（フォームの項目）の型: select＝選択肢〈[値, 表示]〉・time＝HH:MM・check＝オン／オフ（値は '1'／'0'）・
+// text＝貼り付ける文字（何行でも。clean が、状態と URL に載せる形に直す）・date＝日付（YYYY-MM-DD。2000〜2099 年の実在の日）
 const sel = (key, options, def) => ({ key, kind: 'select', options, def });
 const time = (key, def) => ({ key, kind: 'time', def });
 const check = (key, def) => ({ key, kind: 'check', def: def ? '1' : '0' });
+const text = (key, def, clean) => ({ key, kind: 'text', def, clean });
+const date = (key, def) => ({ key, kind: 'date', def });
+/** 日付の穴の検め: 形が YYYY-MM-DD で、2000〜2099 年の実在の日（2 月 30 日は通さない） */
+export const isDate = s => typeof s === 'string' && /^20\d\d-\d\d-\d\d$/.test(s) && !Number.isNaN(Date.parse(`${s}T00:00:00Z`)) && new Date(`${s}T00:00:00Z`).toISOString().slice(0, 10) === s;
+/** 日付の曜日（Kairos の曜日の名前）。暦の上の曜日なので、tz には依らない */
+export const wdOfDate = iso => WEEKDAYS[(new Date(`${iso}T00:00:00Z`).getUTCDay() + 6) % 7];
 const wdOptions = lang => WEEKDAYS.map(w => [w, lang === 'ja' ? `${WD_LABEL.ja[w]}曜` : WD_LABEL.en[w]]);
 const nthOptions = lang => [1, 2, 3, 4, 5].map(n => [String(n), lang === 'ja' ? `第 ${n}` : ORD_EN[n]]);
 const NONE = '-';   // 「なし」の値（2 つ目の週・2 つ目の曜日）
 
-/** 暮らしの例（5 本・日英同内容）。fields＝穴・title(v)＝題（先頭のコメント行＝.ics の予定名）・body(v)＝本体式。
+/** 暮らしの例（6 本・日英同内容）と、cron を貼る口（cron: true。2026-12-04）。fields＝穴・title(v)＝題（先頭のコメント行＝.ics の予定名）・body(v)＝本体式。
  *  window: 28 の例（目覚まし）は「今日から 4 週間」の有視界の窓・他は今月の 1 日から 12 か月（Playground の alarm と同じ考え方） */
 export const EXAMPLES = {
   ja: {
@@ -47,6 +55,15 @@ export const EXAMPLES = {
         ? `資源ごみ（第 ${v.n1} ${WD_LABEL.ja[v.wd]}曜）`
         : `資源ごみ（第 ${v.n1}・第 ${v.n2} ${WD_LABEL.ja[v.wd]}曜）`,
       body: v => `wd = ${wdFilter(v.wd)}\n` + nthUnion('wd', v.n1, v.n2),
+    },
+    // 隔週（2026-12-04）: 「第 1・第 3」は、その曜日が 5 回在る月の後に 3 週あく。2 週ごとの収集は、基準日 1 つで決まる。
+    // 曜日は基準日から決まる（穴は日付 1 つ）。式は「その曜日を、基準日から数えて 2 個ごと」
+    biweekly: {
+      label: '資源ごみ（隔週・基準日から）',
+      fields: [date('base', '2026-12-02')],
+      form: '{base} から 2 週ごとに出す（直近の収集日を入れる）',
+      title: v => `資源ごみ（隔週 ${WD_LABEL.ja[wdOfDate(v.base)]}曜・${v.base} から）`,
+      body: v => `${wdFilter(wdOfDate(v.base))} |> stride(2, from: ${v.base})`,
     },
     burnable: {
       label: '燃えるごみ（毎週 月曜と木曜）',
@@ -79,6 +96,14 @@ export const EXAMPLES = {
       title: v => `習い事（毎週 ${WD_LABEL.ja[v.wd]}曜 ${fmtTime(v.at)}${offText('ja', v)}）`,
       body: v => lessonBody(v),
     },
+    cron: {
+      label: 'cron を貼る（crontab の行をそのまま）',
+      cron: true,
+      fields: [text('cron', '0 9 * * 1-5', normalizeCrontab)],
+      form: 'crontab の行を、そのまま貼る（何行でも）。行末のコマンドは読み捨てる。時刻は Asia/Tokyo として読む。{cron}',
+      title: v => cronTitle('ja', v.cron),
+      body: v => cronPlan(v.cron).body,
+    },
   },
   en: {
     garbage: {
@@ -89,6 +114,13 @@ export const EXAMPLES = {
         ? `Recycling pickup (${ORD_EN[v.n1]} ${WD_LABEL.en[v.wd]})`
         : `Recycling pickup (${ORD_EN[v.n1]} and ${ORD_EN[v.n2]} ${WD_LABEL.en[v.wd]})`,
       body: v => `wd = ${wdFilter(v.wd)}\n` + nthUnion('wd', v.n1, v.n2),
+    },
+    biweekly: {
+      label: 'Recycling pickup (every other week from a start date)',
+      fields: [date('base', '2026-12-02')],
+      form: 'every two weeks, starting from {base} (enter a recent pickup day)',
+      title: v => `Recycling pickup (every other ${WD_LABEL.en[wdOfDate(v.base)]} from ${v.base})`,
+      body: v => `${wdFilter(wdOfDate(v.base))} |> stride(2, from: ${v.base})`,
     },
     burnable: {
       label: 'Trash pickup (every Monday and Thursday)',
@@ -120,6 +152,14 @@ export const EXAMPLES = {
       form: 'every {wd} at {at}{summer:, off in August}{newyear:, off Dec 29 to Jan 3}',
       title: v => `Weekly class (${WD_LABEL.en[v.wd]}s ${fmtTime(v.at)}${offText('en', v)})`,
       body: v => lessonBody(v),
+    },
+    cron: {
+      label: 'Paste cron lines (straight from your crontab)',
+      cron: true,
+      fields: [text('cron', '0 9 * * 1-5', normalizeCrontab)],
+      form: 'Paste crontab lines as they are (any number of lines). The command at the end of each line is ignored. Times are read as America/New_York. {cron}',
+      title: v => cronTitle('en', v.cron),
+      body: v => cronPlan(v.cron).body,
     },
   },
 };
@@ -188,25 +228,28 @@ export function defaultValues(lang, id) {
   return Object.fromEntries(exampleOf(lang, id).fields.map(f => [f.key, f.def]));
 }
 
-/** 穴の値の検査＝選択肢にない値・時刻でない値は既定値に戻す（URL から来た値を信じない） */
+/** 穴の値の検査＝選択肢にない値・時刻でない値・日付でない値は既定値に戻す（URL から来た値を信じない） */
 export function sanitizeValues(lang, id, values) {
   const out = {};
   for (const f of exampleOf(lang, id).fields) {
     const v = values?.[f.key];
     if (f.kind === 'select') out[f.key] = f.options.some(o => o[0] === v) ? v : f.def;
     else if (f.kind === 'time') out[f.key] = /^([01]\d|2[0-3]):[0-5]\d$/.test(v ?? '') ? v : f.def;
+    else if (f.kind === 'text') out[f.key] = typeof v === 'string' ? f.clean(v) : f.def;
+    else if (f.kind === 'date') out[f.key] = isDate(v) ? v : f.def;
     else out[f.key] = v === '1' || v === '0' ? v : f.def;
   }
   return out;
 }
 
-/** 穴の値 ⇄ URL の v（穴の順にカンマ区切り） */
+/** 穴の値 ⇄ URL の v（穴の順にカンマ区切り）。text の穴は、カンマや改行を含むので base64url（UTF-8）にして載せる */
 export function packValues(lang, id, values) {
-  return exampleOf(lang, id).fields.map(f => values[f.key]).join(',');
+  return exampleOf(lang, id).fields.map(f => (f.kind === 'text' ? b64e(values[f.key] ?? '') : values[f.key])).join(',');
 }
+const unpackText = p => { if (!p) return undefined; try { return b64d(p); } catch { return undefined; } };
 export function unpackValues(lang, id, packed) {
   const parts = String(packed ?? '').split(',');
-  const raw = Object.fromEntries(exampleOf(lang, id).fields.map((f, i) => [f.key, parts[i]]));
+  const raw = Object.fromEntries(exampleOf(lang, id).fields.map((f, i) => [f.key, f.kind === 'text' ? unpackText(parts[i]) : parts[i]]));
   return sanitizeValues(lang, id, raw);
 }
 
@@ -216,6 +259,17 @@ export function buildSource(lang, id, values) {
   const W = WORLD[lang];
   const v = sanitizeValues(lang, id, values);
   return `# ${ex.title(v)}\n${W.premise}\n\n${W.at}\n${ex.body(v, W)}`;
+}
+
+/** 定番の言い直し（cron.js の restateCron の結果）の短い名前: 「第 1 月曜」「月末」 */
+export function restateName(lang, rs) {
+  if (rs.kind === 'eom') return lang === 'ja' ? '月末' : 'the last day of the month';
+  return lang === 'ja' ? `第 ${rs.n} ${WD_LABEL.ja[rs.wd]}曜` : `the ${['first', 'second', 'third', 'fourth'][rs.n - 1]} ${WD_LABEL.en[rs.wd]} of the month`;
+}
+/** 言い直した式のソース全文（題のコメント行＋前文＋式）。「この式で見る」の URL の s に載せる */
+export function restateSource(lang, text, rs) {
+  const W = WORLD[lang];
+  return `# cron: ${text} → ${restateName(lang, rs)}\n${W.premise}\n\n${W.at}\n${rs.kairos.join('\n')}`;
 }
 
 /** 祝日の列を出す式（格子の赤＝例と同じ表から）。Playground の例の資産をそのまま読む */
@@ -378,13 +432,31 @@ const STRINGS = {
     icsEmpty: '予定が 0 件——.ics は作らない',
     points: n => `${n} 回`,
     none: '範囲に予定なし',
-    fromPlayground: 'この式は Playground から来た（穴埋めの例ではない）。式を変えるのは「Playground で開く」から。',
+    fromPlayground: 'この式は、穴埋めの例ではない。式を変えるのは「Playground で開く」から。',
     custom: 'Playground の式',
     nameLabel: '予定の名前（印刷の題・.ics の予定名）',
     namePlaceholder: '例: 目覚まし',
     holiday: '祝日',
     today: '今日',
     footer: (title) => `${title} — kairos-lang.org/calendar/`,
+    cron: {
+      same: n => `cron の決まりで数えた ${n} 回と同じ`,
+      skipped: n => `（夏時間の切り替えの前後 ${n} 日は比べていない）`,
+      differ: (a, b) => `cron の決まりで数えた結果と合わない（cron だけ: ${a.join(' ') || 'なし'}／式だけ: ${b.join(' ') || 'なし'}）`,
+      unchecked: '評価できなかったので、比べていない',
+      sixth: '6 つめの欄も時刻の欄に見える。先頭の 5 つを「分 時 日 月 曜日」として読んだ',
+      error: { field: d => `読めない欄: ${d}`, short: () => '欄が 5 つ無い（分 時 日 月 曜日）', reboot: () => '@reboot は時刻の決まりではないので、写さない', quartz: d => `Quartz の書き方（? L W #）は、まだ読めない: ${d}` },
+      dense: n => `まだ写せない: 1 日に ${n} 回動く（${MAX_TIMES} 回を超えて、毎日・毎時の刻みでもない形）`,
+      tooMany: n => `点が多すぎる（見込み ${n.toLocaleString('en-US')} 回）。to を手前にして、範囲を短くする。`,
+      empty: '読める行が無い',
+      folded: '式は、行を押すと開く。まとめて写すなら、下の「この予定の式」から。',
+      restate: {
+        nth: (lo, hi, wd, name) => `cron は「${lo}〜${hi} 日」と「毎週の${wd}曜」のどちらでも動く。${name}のつもりなら、こう書ける。`,
+        eom: name => `cron は 28〜31 日のどの日にも動く（行末のコマンドは読んでいない）。${name}のつもりなら、こう書ける。`,
+        runs: (m, less) => `この範囲で ${m} 回（貼った行より ${less} 回少ない）。`,
+        view: 'この式で見る',
+      },
+    },
   },
   en: {
     monthTitle: (y, m) => `${['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][m - 1]} ${y}`,
@@ -398,17 +470,35 @@ const STRINGS = {
     icsEmpty: 'No events in range — nothing to export',
     points: n => `${n} occurrence${n === 1 ? '' : 's'}`,
     none: 'nothing in this range',
-    fromPlayground: 'This expression came from the Playground (not a fill-in example). To change it, use "Open in the Playground".',
+    fromPlayground: 'This expression is not one of the fill-in examples. To change it, use "Open in the Playground".',
     custom: 'Playground expression',
     nameLabel: 'Name of the schedule (print title and .ics event name)',
     namePlaceholder: 'e.g. Alarm clock',
     holiday: 'holiday',
     today: 'today',
     footer: (title) => `${title} — kairos-lang.org/en/calendar/`,
+    cron: {
+      same: n => `same as the ${n} run${n === 1 ? '' : 's'} counted by the cron rules`,
+      skipped: n => ` (${n} day${n === 1 ? '' : 's'} around daylight-saving changes not compared)`,
+      differ: (a, b) => `does not match the cron rules (cron only: ${a.join(' ') || 'none'}; expression only: ${b.join(' ') || 'none'})`,
+      unchecked: 'could not be evaluated, so it was not compared',
+      sixth: 'The sixth field also looks like a time field. The first five were read as "minute hour day month weekday".',
+      error: { field: d => `unreadable field: ${d}`, short: () => 'fewer than five fields (minute hour day month weekday)', reboot: () => '@reboot is not a time rule, so it is not converted', quartz: d => `Quartz syntax (? L W #) is not supported yet: ${d}` },
+      dense: n => `not converted yet: runs ${n} times a day (more than ${MAX_TIMES}, and not an every-day, every-hour step)`,
+      tooMany: n => `Too many points (about ${n.toLocaleString('en-US')}). Move "to" earlier to shorten the range.`,
+      empty: 'no readable line',
+      folded: 'Click a line to see its expression. To copy them all, use "The expression behind this schedule" below.',
+      restate: {
+        nth: (lo, hi, wd, name) => `cron runs on days ${lo}–${hi} and also on every ${wd}. If you meant ${name}, you can write:`,
+        eom: name => `cron runs on every day from the 28th to the 31st (the command at the end of the line is not read). If you meant ${name}, you can write:`,
+        runs: (m, less) => `${m} run${m === 1 ? '' : 's'} in this range (${less} fewer than the pasted line).`,
+        view: 'View this expression',
+      },
+    },
   },
 };
 
-/** 例の説明文（form）に穴の入力を埋め込む: {key}＝select／time の入力・{key:文}＝check（文はラベル） */
+/** 例の説明文（form）に穴の入力を埋め込む: {key}＝select／time の入力・{key:文}＝check（文はラベル）・text は貼り付けの欄と、行ごとの結果の置き場 */
 function renderForm(ex, values, onChange) {
   const frag = document.createDocumentFragment();
   const re = /\{(\w+)(?::([^}]*))?\}/g;
@@ -430,6 +520,23 @@ function renderForm(ex, values, onChange) {
         i.type = 'time'; i.className = 'cal-hole'; i.value = values[f.key]; i.required = true;
         i.addEventListener('change', () => { if (/^\d{2}:\d{2}$/.test(i.value)) { values[f.key] = i.value; onChange(); } });
         frag.appendChild(i);
+      } else if (f.kind === 'date') {
+        const i = document.createElement('input');
+        i.type = 'date'; i.className = 'cal-hole'; i.value = values[f.key]; i.required = true; i.min = '2000-01-01'; i.max = '2099-12-31';
+        i.addEventListener('change', () => { if (isDate(i.value)) { values[f.key] = i.value; onChange(); } });
+        frag.appendChild(i);
+      } else if (f.kind === 'text') {
+        const ta = document.createElement('textarea');
+        ta.className = 'cal-text'; ta.spellcheck = false; ta.value = values[f.key];
+        const fit = () => { ta.rows = Math.max(3, Math.min(12, ta.value.split('\n').length + 1)); };   // 貼った行が見える高さに（3〜12 行）
+        fit();
+        ta.setAttribute('aria-label', ex.label); ta.setAttribute('autocapitalize', 'off'); ta.setAttribute('autocomplete', 'off');
+        let timer;   // 打つたびに評価しない（300 ms 待つ）。状態に入れるのは clean を通した形＝行末のコマンドは URL に載らない
+        ta.addEventListener('input', () => { fit(); clearTimeout(timer); timer = setTimeout(() => { values[f.key] = f.clean(ta.value); onChange(); }, 300); });
+        frag.appendChild(ta);
+        const st = document.createElement('div');
+        st.id = 'cal-status'; st.className = 'cal-status';
+        frag.appendChild(st);
       } else {
         const l = document.createElement('label');
         l.className = 'cal-check';
@@ -484,6 +591,7 @@ export function init(lang) {
       fromIn.value = w.from; toIn.value = w.to;
     }
     fields.replaceChildren(renderForm(EX[id], state.values, update));
+    fields.classList.toggle('cal-form-text', EX[id].fields.some(f => f.kind === 'text'));
     update();
   }
 
@@ -527,10 +635,24 @@ export function init(lang) {
   function render(source) {
     const warn = $('cal-warn'), raw = $('cal-warn-raw'), rawPre = $('cal-warn-raw-pre'), count = $('cal-count');
     const monthsEl = $('cal-months');
+    const isCron = Boolean(state.exampleId && EX[state.exampleId].cron);
+    if (isCron) {
+      // 歯止め: 見込みの点数が多すぎる範囲は、評価しない（画面が固まるのを避ける）
+      const n = estimatePoints(state.values.cron, state.from, state.to);
+      if (n > MAX_POINTS) {
+        monthsEl.replaceChildren();
+        if (warn) { warn.textContent = T.cron.tooMany(n); warn.hidden = false; warn.classList.add('cal-error'); }
+        if (raw) raw.hidden = true;
+        if (count) count.textContent = '';
+        cronStatus(null, false);
+        return;
+      }
+    }
     let r;
     try {
       r = run(source, { from: state.from, to: state.to, tz: state.tz });
     } catch (e) {
+      if (isCron) cronStatus(null, false);
       monthsEl.replaceChildren();
       if (warn) { warn.textContent = String(e && e.message ? e.message : e); warn.hidden = false; warn.classList.add('cal-error'); }
       if (raw) raw.hidden = true;
@@ -538,6 +660,7 @@ export function init(lang) {
       return;
     }
     if (warn) warn.classList.remove('cal-error');
+    if (isCron) cronStatus(r, true);
     const annotations = r.results.flatMap(res => res.annotations);
     const plain = plainWarning(lang, annotations, r.coverage);
     const rawLines = [
@@ -617,6 +740,80 @@ export function init(lang) {
       return sec;
     }));
     updateNav();
+  }
+
+  /** cron を貼る口: 行ごとに、読めたか・写した式・cron の決まりで数えた結果と同じか、を出す。
+   *  突き合わせは、cron を読む時刻帯（前文の tz）の壁時計で行う。表示の tz が違えば、その tz で評価し直す */
+  const cronOpen = new Map();   // 行（cron の字面）ごとの、式の開け閉め
+  function cronStatus(r, evaluate) {
+    const el = $('cal-status');
+    if (!el) return;
+    const tz = defaultTz(lang);
+    const plan = cronPlan(state.values.cron);
+    let results = r && state.tz === tz ? r.results : null;
+    if (!results && evaluate && plan.count > 0) { try { results = run(currentSource(), { from: state.from, to: state.to, tz }).results; } catch { results = null; } }
+    // 定番の言い直し: 当たった行の式を、まとめて 1 回で評価する（束縛を先に、式を後に並べる＝cronPlan と同じ形）
+    const hits = plan.items.map((it, i) => (it.status === 'ok' ? restateCron(it.cron, i + 1) : null));
+    const restated = new Map();
+    const hs = hits.filter(Boolean);
+    if (results && hs.length) {
+      const body = [...hs.flatMap(rs => rs.kairos.slice(0, -1)), ...hs.map(rs => rs.kairos.at(-1))].join('\n');
+      try {
+        const rr = run(`${WORLD[lang].premise}\n\n${WORLD[lang].at}\n${body}`, { from: state.from, to: state.to, tz }).results;
+        hs.forEach((rs, j) => restated.set(rs, rr[j].dates));
+      } catch { /* 評価できなければ、言い直しは出さない */ }
+    }
+    /** 言い直しの行: 理由と名前・式・この範囲の回数・「この式で見る」（別のタブで、URL の s に載せて開く） */
+    const restateRow = (it, rs, gain) => {
+      const d = document.createElement('div'); d.className = 'cal-status-row cal-restate';
+      const name = restateName(lang, rs);
+      const why = document.createElement('div');
+      why.textContent = '→ ' + (rs.kind === 'nth' ? T.cron.restate.nth(rs.lo, rs.hi, WD_LABEL[lang][rs.wd], name) : T.cron.restate.eom(name));
+      const pre = document.createElement('pre'); pre.textContent = rs.kairos.join('\n');
+      const foot = document.createElement('div');
+      foot.appendChild(document.createTextNode(T.cron.restate.runs(gain.runs, gain.less) + ' '));
+      const a = document.createElement('a');
+      a.textContent = T.cron.restate.view; a.target = '_blank'; a.rel = 'noopener';
+      a.href = location.pathname + '#' + calendarHash({ lang, exampleId: null, values: {}, source: restateSource(lang, it.text, rs), from: state.from, to: state.to, tz: state.tz }).toString();
+      foot.appendChild(a);
+      d.append(why, pre, foot);
+      return d;
+    };
+    let k = 0;
+    const FOLD = 3;
+    const line = (cls, mark, code, textOf, tag = 'div') => {
+      const d = document.createElement(tag);
+      const m = document.createElement('span'); m.className = cls; m.textContent = mark + ' ';
+      d.appendChild(m);
+      if (code) { const c = document.createElement('code'); c.textContent = code; d.appendChild(c); d.appendChild(document.createTextNode(' — ')); }
+      const t = document.createElement('span'); t.className = cls; t.textContent = textOf;
+      d.appendChild(t);
+      return d;
+    };
+    const rows = plan.items.map((it, i) => {
+      let row = document.createElement('div'); row.className = 'cal-status-row';
+      if (it.status === 'error') { row.appendChild(line('ng', '✗', it.text, T.cron.error[it.code](it.detail))); return row; }
+      if (it.status === 'unsupported') { row.appendChild(line('na', '—', it.text, T.cron.dense(it.times))); return row; }
+      const res = results ? results[k] : null;
+      k++;
+      const v = res ? verifyCron(it.cron, res.dates, { from: state.from, to: state.to, tz }) : null;
+      if (v && !v.same) { row.appendChild(line('ng', '✗', it.text, T.cron.differ(v.onlyCron, v.onlyExpr))); return row; }   // 合わない式は出さない
+      row = document.createElement('details'); row.className = 'cal-status-row';
+      row.open = cronOpen.has(it.text) ? cronOpen.get(it.text) : plan.count <= FOLD;
+      row.addEventListener('toggle', () => cronOpen.set(it.text, row.open));   // 開け閉めは、描き直しても保つ
+      row.appendChild(v ? line('ok', '✓', it.text, T.cron.same(v.count) + (v.skipped ? T.cron.skipped(v.skipped) : ''), 'summary') : line('na', '—', it.text, T.cron.unchecked, 'summary'));
+      if (it.note) row.appendChild(line('na', '!', '', T.cron[it.note]));
+      const pre = document.createElement('pre'); pre.textContent = it.kairos.join('\n'); row.appendChild(pre);
+      // 言い直しは、突き合わせが合った行にだけ添える。言い直した式の点が、写した式の点の一部で、数が減るときだけ
+      const gain = v && restated.has(hits[i]) ? restateGain(res.dates, restated.get(hits[i])) : null;
+      if (!gain) return row;
+      const both = document.createDocumentFragment();
+      both.append(row, restateRow(it, hits[i], gain));
+      return both;
+    });
+    if (rows.length === 0) { const row = document.createElement('div'); row.className = 'cal-status-row'; row.appendChild(line('na', '—', '', T.cron.empty)); rows.push(row); }
+    if (plan.count > FOLD) { const row = document.createElement('div'); row.className = 'cal-status-row na'; row.textContent = T.cron.folded; rows.push(row); }
+    el.replaceChildren(...rows);
   }
 
   function updateNav() {

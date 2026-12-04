@@ -44,6 +44,6 @@ https://kairos-lang.org/playground/#s=<source>&f=<from>&t=<to>&z=<tz>
 | `t` | 評価範囲の終点（含まない＝半開 `[f, t)`） | `YYYY-MM-DD` |
 | `z` | 表示と範囲の端の tz | IANA 名（例 `Asia/Tokyo`）。省略時は `Asia/Tokyo` |
 
-- カレンダーは同じハッシュに `e=<例の id>&v=<穴の値をカンマ区切り>` を添える（カレンダーだけが読む。Playground は `s`・`f`・`t`・`z` だけを読む）。
+- カレンダーは同じハッシュに `e=<例の id>&v=<穴の値をカンマ区切り>` を添える（カレンダーだけが読む。Playground は `s`・`f`・`t`・`z` だけを読む）。文字を貼る穴（`e=cron` の cron の行）の値は、base64url（UTF-8）にして載る。
 - ブラウザで作る・戻す関数は `playground/core.js` の `b64e`／`b64d`。Node なら `Buffer.from(src, 'utf8').toString('base64url')` と同じ値。
 - 購読（webcal）や利用者ごとの保存は言語側のページでは行わない——式と範囲をこの形で渡す先（供給側）が持つ。

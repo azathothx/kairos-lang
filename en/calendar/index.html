@@ -11,13 +11,9 @@ layout: default
 
 <p class="cal-noprint"><strong>決めたら、いつでも。</strong><br><small>Write the rule once; list the dates.</small></p>
 
-<p class="cal-noprint">Fill in an everyday schedule → see it month by month → print it, or add it to your calendar app (.ics).
-The expression is assembled behind the page and evaluated in your browser by the same evaluator as the
-<a href="../playground/">Playground</a> (nothing is sent to any server, nothing is stored; the state lives in the URL).
-Holidays come from the OPM federal holiday table (observed dates, 2026 and 2027) — the same table as the Playground examples.</p>
-
 <div id="kairos-calendar">
-  <div class="cal-noprint">
+  <!-- 操作（左のペイン）。広い画面では左右に並べ、狭い画面では上から順に 1 列（calendar.css） -->
+  <div class="cal-ops cal-noprint">
     <div class="cal-controls">
       <label>Examples:
         <select id="cal-example" style="max-width:100%"></select>
@@ -36,20 +32,35 @@ Holidays come from the OPM federal holiday table (observed dates, 2026 and 2027)
       <a id="cal-pg" href="../playground/" style="font-size:90%">Open in the Playground</a>
     </div>
     <p id="cal-msg"></p>
-    <p id="cal-warn" hidden></p>
-    <details id="cal-warn-raw" hidden><summary>Original lines (evaluator annotations and coverage summary; Japanese)</summary><pre id="cal-warn-raw-pre"></pre></details>
-    <div class="cal-nav">
-      <button id="cal-prev" type="button" aria-label="previous month">◀</button>
-      <span id="cal-month-label"></span>
-      <button id="cal-next" type="button" aria-label="next month">▶</button>
-      <span id="cal-count"></span>
-    </div>
-    <p class="cal-legend">● scheduled (timed points show the time) · <span class="hol">red</span> = holiday · <span class="other">dashed</span> = adjacent month · ← → keys flip months</p>
   </div>
-  <div id="cal-months"></div>
-  <details class="cal-noprint"><summary>The expression behind this schedule (Kairos) — open it in the Playground to edit</summary><pre id="cal-src"></pre></details>
-  <p id="cal-build" class="cal-noprint" style="color:#57606a;font-size:90%;margin:6px 0 0"></p>
+  <!-- カレンダー（右のペイン） -->
+  <div class="cal-view">
+    <div class="cal-noprint">
+      <p id="cal-warn" hidden></p>
+      <details id="cal-warn-raw" hidden><summary>Original lines (evaluator annotations and coverage summary; Japanese)</summary><pre id="cal-warn-raw-pre"></pre></details>
+      <div class="cal-nav">
+        <button id="cal-prev" type="button" aria-label="previous month">◀</button>
+        <span id="cal-month-label"></span>
+        <button id="cal-next" type="button" aria-label="next month">▶</button>
+        <span id="cal-count"></span>
+      </div>
+      <p class="cal-legend">● scheduled (timed points show the time) · <span class="hol">red</span> = holiday · <span class="other">dashed</span> = adjacent month · ← → keys flip months</p>
+    </div>
+    <div id="cal-months"></div>
+  </div>
+  <div class="cal-extra cal-noprint">
+    <details><summary>The expression behind this schedule (Kairos) — open it in the Playground to edit</summary><pre id="cal-src"></pre></details>
+    <p id="cal-build" style="color:#57606a;font-size:90%;margin:6px 0 0"></p>
+  </div>
 </div>
+
+<p class="cal-noprint">Fill in an everyday schedule → see it month by month → print it, or add it to your calendar app (.ics).
+The expression is assembled behind the page and evaluated in your browser by the same evaluator as the
+<a href="../playground/">Playground</a> (nothing is sent to any server, nothing is stored; the state lives in the URL).
+Holidays come from the OPM federal holiday table (observed dates, 2026 and 2027) — the same table as the Playground examples.</p>
+
+<p class="cal-noprint">You can also paste crontab lines and check, month by month, when they run (choose "Paste cron lines" in the examples).
+The page shows a Kairos expression that yields the same times. It reads the five fields (minute hour day month weekday) and nicknames such as <code>@daily</code>; Quartz extensions are not read.</p>
 
 <p class="cal-noprint" style="font-size:0.85em;color:#57606a">The evaluation range is the half-open interval <code>[from, to)</code>. The yellow line
 reports dates that fall outside the holiday table (2028 onwards, for example) — those dates were laid out without knowing the holidays

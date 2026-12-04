@@ -28,6 +28,9 @@ type Cal = {
   hasExample: (lang: string, id: string) => boolean;
   isValidTz: (tz: string) => boolean;
   withName: (source: string, name: string) => string;
+  sanitizeValues: (lang: string, id: string, v: Record<string, unknown>) => Values;
+  isDate: (s: unknown) => boolean;
+  wdOfDate: (iso: string) => string;
 };
 type Run = (s: string, o: { from: string; to: string; tz: string }) => { results: { dates: string[]; annotations: unknown[] }[]; coverage: unknown[] };
 
@@ -35,18 +38,22 @@ const cal = await import(new URL('../../calendar/core.js', import.meta.url).href
 const { run } = await import(new URL('../../playground/js/index.js', import.meta.url).href) as { run: Run };
 const { b64d } = await import(new URL('../../playground/core.js', import.meta.url).href) as { b64d: (s: string) => string };
 
-/** 例 5 本（指示は 4〜6 本）。例を足したらここと variants・expected にも足す */
-const IDS = ['garbage', 'burnable', 'pay', 'alarm', 'lesson'];
-// 穴を変えた形（既定値以外）: 2 つ目の週なし・曜日 1 つ・月末なしの翌営業日・時刻違い・休みなし
+/** 暮らしの例 6 本と、cron を貼る口（2026-12-04。詳しい検査は calendar-cron.test.ts）。例を足したらここと variants・expected にも足す */
+const IDS = ['garbage', 'biweekly', 'burnable', 'pay', 'alarm', 'lesson', 'cron'];
+// 穴を変えた形（既定値以外）: 2 つ目の週なし・基準日が金曜・曜日 1 つ・月末なしの翌営業日・時刻違い・休みなし
 const variants: Record<string, Values> = {
-  garbage: { n1: '2', n2: '-', wd: 'Fri' }, burnable: { d1: 'Wed', d2: 'Wed' }, pay: { day: '25', eom: '0', roll: 'Following' },
+  garbage: { n1: '2', n2: '-', wd: 'Fri' }, biweekly: { base: '2026-10-09' }, burnable: { d1: 'Wed', d2: 'Wed' }, pay: { day: '25', eom: '0', roll: 'Following' },
   alarm: { wk: '07:15', late: '09:00' }, lesson: { wd: 'Sat', at: '10:30', summer: '0', newyear: '0' },
+  cron: { cron: '30 8,17 1,15 * *' },
 };
 const W = { from: '2026-10-01', to: '2027-01-01' };
 const expected: Record<string, string[]> = {   // 既定値の先頭 3 点（ja）——穴埋めの意味が変わったら割れる
-  garbage: ['2026-10-07', '2026-10-21', '2026-11-04'], burnable: ['2026-10-01', '2026-10-05', '2026-10-08'],
+  garbage: ['2026-10-07', '2026-10-21', '2026-11-04'],
+  biweekly: ['2026-12-02', '2026-12-16', '2026-12-30'],   // 既定の基準日は 2026-12-02（水曜）。基準日より前の日は出ない
+  burnable: ['2026-10-01', '2026-10-05', '2026-10-08'],
   pay: ['2026-10-15', '2026-10-30', '2026-11-13'], alarm: ['2026-10-01T06:30', '2026-10-02T06:30', '2026-10-03T08:00'],
   lesson: ['2026-10-06T17:00', '2026-10-13T17:00', '2026-10-20T17:00'],
+  cron: ['2026-10-01T09:00', '2026-10-02T09:00', '2026-10-05T09:00'],   // 既定は 0 9 * * 1-5（10/1 は木曜）
 };
 const tzOf = (lang: string) => (lang === 'ja' ? 'Asia/Tokyo' : 'America/New_York');
 
@@ -71,7 +78,50 @@ describe('カレンダーページ（/calendar/）: 穴埋めの例は CLI と�
     });
   }
 
-  it('例の一覧は日英で同じ 5 本・祝日の列は格子の赤と同じ式・⚠ は平易な一言・格子は在圏 premise の wkst に従う（既定は月曜）・共有 URL は b64d で元のソースに戻る・日英 HTML の部品', () => {
+  it('隔週の例: 基準日から 2 週ごと（手で数えた日付）・曜日は基準日から決まる・「第 1・第 3」とは、その曜日が 5 回在る月の後で分かれる・日付でない値は既定に戻す', () => {
+    const tz = 'Asia/Tokyo';
+    const days = (id: string, values: Values, from: string, to: string) => run(cal.buildSource('ja', id, values), { from, to, tz }).results[0].dates;
+    const gaps = (ds: string[]) => ds.slice(1).map((d, i) => Math.round((Date.parse(d) - Date.parse(ds[i])) / 86400000));
+    // 手で数えた: 2026-12-02 は水曜。そこから 14 日ずつ
+    expect(days('biweekly', { base: '2026-12-02' }, '2026-12-01', '2027-03-01')).toEqual(['2026-12-02', '2026-12-16', '2026-12-30', '2027-01-13', '2027-01-27', '2027-02-10', '2027-02-24']);
+    // 同じ 3 か月の「第 1・第 3 水曜」は、12 月（水曜が 5 回）の後に 3 週あく
+    const nth = days('garbage', { n1: '1', n2: '3', wd: 'Wed' }, '2026-12-01', '2027-03-01');
+    expect(nth).toEqual(['2026-12-02', '2026-12-16', '2027-01-06', '2027-01-20', '2027-02-03', '2027-02-17']);
+    expect(gaps(nth)).toEqual([14, 21, 14, 14, 14]);
+    // 1 年: 隔週は 26 回で間隔はどれも 14 日。「第 1・第 3」は 24 回で、21 日あく所が在る
+    const year = days('biweekly', { base: '2026-12-02' }, '2027-01-01', '2028-01-01');
+    expect(year.length).toBe(26);
+    expect(new Set(gaps(year))).toEqual(new Set([14]));
+    const nthYear = days('garbage', { n1: '1', n2: '3', wd: 'Wed' }, '2027-01-01', '2028-01-01');
+    expect(nthYear.length).toBe(24);
+    expect(gaps(nthYear).filter(g => g === 21).length).toBe(3);
+    expect(year.filter(d => nthYear.includes(d)).length).toBe(12);
+    // 基準日より前の日は出ない。範囲が基準日をまたいでも、最初の点は基準日
+    expect(days('biweekly', { base: '2026-12-02' }, '2026-11-01', '2026-12-20')).toEqual(['2026-12-02', '2026-12-16']);
+    // 曜日は基準日から決まる（2026-10-09 は金曜）。式にも題にも、その曜日が出る
+    expect(cal.wdOfDate('2026-10-09')).toBe('Fri');
+    expect(['2026-12-06', '2026-12-07', '2026-12-08'].map(cal.wdOfDate)).toEqual(['Sun', 'Mon', 'Tue']);
+    const fri = cal.buildSource('ja', 'biweekly', { base: '2026-10-09' });
+    expect(fri.split('\n')[0]).toBe('# 資源ごみ（隔週 金曜・2026-10-09 から）');
+    expect(fri.split('\n').at(-1)).toBe('everyDay |> filter(d => weekday(d) == Fri) |> stride(2, from: 2026-10-09)');
+    expect(cal.buildSource('en', 'biweekly', { base: '2026-10-09' }).split('\n')[0]).toBe('# Recycling pickup (every other Friday from 2026-10-09)');
+    expect(days('biweekly', { base: '2026-10-09' }, '2026-10-01', '2026-11-15')).toEqual(['2026-10-09', '2026-10-23', '2026-11-06']);
+    // 英語の例も、同じ式・同じ日（変異「英語の例だけ基準日を固定」が緑のまま残ったので足した。2026-12-04）
+    const friEn = cal.buildSource('en', 'biweekly', { base: '2026-10-09' });
+    expect(friEn.split('\n').at(-1)).toBe('everyDay |> filter(d => weekday(d) == Fri) |> stride(2, from: 2026-10-09)');
+    expect(run(friEn, { from: '2026-10-01', to: '2026-11-15', tz: 'America/New_York' }).results[0].dates).toEqual(['2026-10-09', '2026-10-23', '2026-11-06']);
+    // 日付でない値・実在しない日・範囲の外の年は、既定に戻す（URL から来た値を信じない）
+    for (const bad of ['2026-02-30', '2026-13-01', '2026-12-2', '1999-12-31', '2100-01-01', '', 'x', '2026-12-02T09:00', '2026-12-02\n@JP']) {
+      expect(cal.isDate(bad), bad).toBe(false);
+      expect(cal.sanitizeValues('ja', 'biweekly', { base: bad })).toEqual({ base: '2026-12-02' });
+    }
+    expect(cal.sanitizeValues('ja', 'biweekly', {})).toEqual({ base: '2026-12-02' });
+    for (const ok of ['2000-01-01', '2028-02-29', '2099-12-31']) expect(cal.isDate(ok), ok).toBe(true);
+    expect(cal.unpackValues('ja', 'biweekly', '2027-03-05')).toEqual({ base: '2027-03-05' });
+    expect(cal.unpackValues('ja', 'biweekly', '2027-02-30')).toEqual({ base: '2026-12-02' });
+  });
+
+  it('例の一覧は日英で同じ 7 本（暮らしの例 6 本と cron を貼る口）・祝日の列は格子の赤と同じ式・⚠ は平易な一言・格子は在圏 premise の wkst に従う（既定は月曜）・共有 URL は b64d で元のソースに戻る・日英 HTML の部品', () => {
     expect(Object.keys(cal.EXAMPLES.ja)).toEqual(IDS);
     expect(Object.keys(cal.EXAMPLES.en)).toEqual(IDS);
     // 2026-10-12（ja＝スポーツの日・en＝Columbus Day）は両方の表で祝日。祝日の列はページの格子の赤と同じ式から出る

@@ -1,10 +1,26 @@
 /* Kairos カレンダー（/calendar/・/en/calendar/ 共通）——画面は 1 か月ずつ・印刷は A4 縦に 1 月 1 枚 */
+#kairos-calendar { margin-bottom: 20px; }   /* 下に続く説明の段との間 */
 #kairos-calendar .cal-controls { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin: 8px 0; }
+#kairos-calendar .cal-controls > label { min-width: 0; max-width: 100%; }   /* 長い選択肢の名前で、狭い画面の右へはみ出さない */
 #kairos-calendar .cal-form { font-size: 1.05em; line-height: 2.2; margin: 8px 0; }
 #kairos-calendar .cal-hole { font-size: inherit; padding: 1px 4px; margin: 0 2px; }
 #kairos-calendar .cal-check { margin-left: 2px; white-space: nowrap; }
 #kairos-calendar .cal-check input { margin-right: 4px; }
-#kairos-calendar .cal-nav { display: flex; gap: 12px; align-items: center; margin: 12px 0 4px; }
+/* cron を貼る口（2026-12-04）: 貼り付けの欄と、行ごとの結果（読めたか・写した式・突き合わせ） */
+#kairos-calendar .cal-text { display: block; width: 100%; max-width: 44em; box-sizing: border-box; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.9em; line-height: 1.5; padding: 6px 8px; margin: 2px 0 6px; }
+#kairos-calendar .cal-status { font-size: 0.88em; line-height: 1.6; }
+#kairos-calendar .cal-status-row { margin: 0 0 4px; }
+#kairos-calendar div.cal-status-row { padding-left: 1.15em; }
+#kairos-calendar .cal-status summary { cursor: pointer; }
+#kairos-calendar .cal-form.cal-form-text { line-height: 1.6; }
+#kairos-calendar .cal-status .ok { color: #1a7f37; }
+#kairos-calendar .cal-status .ng { color: #cf222e; }
+#kairos-calendar .cal-status .na { color: #57606a; }
+#kairos-calendar .cal-status pre { background: #f6f8fa; border: 1px solid #d0d7de; border-radius: 6px; padding: 6px 10px; margin: 2px 0 6px 1.15em; width: fit-content; max-width: calc(100% - 1.15em); box-sizing: border-box; white-space: pre-wrap; word-break: break-word; font-size: 0.95em; line-height: 1.5; }
+/* 定番の言い直し（cron の回り道の形に添える 1 段） */
+#kairos-calendar .cal-restate { margin: 0 0 8px 1.15em; padding-left: 8px; border-left: 2px solid #d0d7de; }
+#kairos-calendar .cal-restate pre { margin: 2px 0 4px; max-width: 100%; }
+#kairos-calendar .cal-nav { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; margin: 12px 0 4px; }   /* 狭い画面では、回数を次の行へ送る（右へはみ出さない） */
 #kairos-calendar .cal-nav button { padding: 2px 14px; font-size: 1em; }
 #kairos-calendar #cal-month-label { font-weight: bold; min-width: 12em; }
 #kairos-calendar #cal-count { color: #57606a; font-size: 90%; }
@@ -47,6 +63,22 @@
 @media (max-width: 600px) {
   #kairos-calendar .cal-grid td { height: 3.4em; padding: 2px; }
   #kairos-calendar .cal-grid td .pts { font-size: 75%; }
+}
+
+/* 広い画面（幅 1000px 以上）: 操作を左、カレンダーを右に並べる。貼った行や穴が増えても、カレンダーは上に残る。
+   狭い画面は、上から順に 1 列（操作 → カレンダー → 式）。印刷には掛けない */
+@media screen and (min-width: 1000px) {
+  .cal-page .container-lg { max-width: 1320px; }
+  .cal-page main > h1, .cal-page main > p { max-width: 980px; }   /* 前書きと注記の行は、長くしない */
+  #kairos-calendar { display: grid; grid-template-columns: minmax(340px, 5fr) 7fr; grid-template-rows: auto 1fr; grid-template-areas: "ops view" "extra view"; column-gap: 28px; align-items: start; }
+  #kairos-calendar .cal-ops { grid-area: ops; min-width: 0; }
+  #kairos-calendar .cal-view { grid-area: view; min-width: 0; }
+  #kairos-calendar .cal-extra { grid-area: extra; min-width: 0; }
+  #kairos-calendar .cal-view .cal-nav { margin-top: 0; }
+}
+/* 画面の高さに余裕が在れば、左を下へ送ってもカレンダーは付いてくる（低い画面では、格子の下が見えなくなるので掛けない） */
+@media screen and (min-width: 1000px) and (min-height: 900px) {
+  #kairos-calendar .cal-view { position: sticky; top: 12px; }
 }
 
 /* 印刷: A4 縦・1 月 1 枚・紙向けの配色（塗りは使わず、祝日は赤の文字・前後の月は破線） */

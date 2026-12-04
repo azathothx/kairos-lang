@@ -1,5 +1,5 @@
 ---
-source_sha: c6c2d7a91e76
+source_sha: 2638a5103cbe
 ---
 
 # Recipes — practical forms of the schedules long said to be unwritable
@@ -56,6 +56,6 @@ https://kairos-lang.org/en/playground/#s=<source>&f=<from>&t=<to>&z=<tz>
 | `t` | End of the evaluation range (excluded — half-open `[f, t)`) | `YYYY-MM-DD` |
 | `z` | tz for display and for the range edges | IANA name (e.g. `Asia/Tokyo`); `Asia/Tokyo` when omitted |
 
-- The Calendar adds `e=<example id>&v=<blank values, comma-separated>` to the same hash; the Playground reads only `s`, `f`, `t` and `z`.
+- The Calendar adds `e=<example id>&v=<blank values, comma-separated>` to the same hash; the Playground reads only `s`, `f`, `t` and `z`. A pasted-text blank (the cron lines of `e=cron`) is carried as base64url (UTF-8).
 - In the browser: `b64e`/`b64d` in `playground/core.js`. In Node, `Buffer.from(src, 'utf8').toString('base64url')` gives the same value.
 - The language-side pages do not offer subscriptions (webcal) or per-user storage; those belong to the receiving (supply) side that takes the expression and range in this shape.

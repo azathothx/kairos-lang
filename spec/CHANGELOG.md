@@ -1173,3 +1173,19 @@ t |> snapTo(day) |> filter(d => weekday(d) == Mon)
 - `reference/shift.md`・`reference/roll.md` の「落とし穴」に 1 項ずつ（日英）。
 - spec §4.10 の輸送表の take 行と takeLast 行・`reference/take.md`・`reference/takeLast.md` の「落とし穴」に 1 項ずつ（日英）。
 - `recipes/excel-workday.md`・`skills/kairos-authoring/SKILL.md` の実行例（上の 3 つ・日英）。
+
+## 1.1.2 追補 1（2026-12-04）——Kairos カレンダーに「cron を貼る」口（言語不変）
+
+言語の仕様と参照実装（`impl/src/`）は変えていない。npm の版も変えない。変わったのは、公開サイトのカレンダーページだけ。
+
+### カレンダーページ `/calendar/`・`/en/calendar/`
+
+- cron の行（5 欄）を、そのまま貼る口を足した。貼った行を Kairos の式に写して、カレンダーに並べる。写した式は、cron の決まりで展開した日時と同じになることを確かめてから見せる。
+- 定番の 2 つの形（第 n ○曜・月末）には、言い直した式も添える。言い直した式が出す日は、写した式が出す日に全部含まれる。日が減るときだけ添える。
+- 例に「資源ごみ（隔週・基準日から）」を足した。
+- 広い画面では、左右 2 つの欄に並べる。前書きは、ページの下へ移した。
+
+### テスト
+
+- witness 13 本（`impl/test/calendar-cron.test.ts` を新設・`impl/test/calendar.test.ts` に追加）。
+- **1102 テスト**。

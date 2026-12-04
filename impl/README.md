@@ -135,7 +135,8 @@ expr	source	uid	date	time	epoch_ms	note	label
 
 ### `--explain`（軽量 explain）
 
-- 本体式の先頭と各段の後の点数・先頭と末尾の点・交差する窓数・註釈数を 1 行に出す: `# explain: everyDay 59 → within(month) 59 [窓 2] → last 2`。`--json` では `results[].stages`。
+- 本体式の先頭と各段の後の、点数・交差する窓数・註釈数を 1 行に出す: `# explain: everyDay 59 → within(month) 59 [窓 2] → last 2`。註釈の在る段には `⚠N` が付く。
+- `--json` では `results[].stages`。同じ内容に加えて、範囲の中の先頭と末尾の点（`first`・`last`）が入る。1 行の表示には、この 2 つは出ない。
 - SQL の実行計画の対応物（1.0 追補 23）。点ごとの出自（roll の着地・shift の経路）は将来。
 - 記録は本体式の段だけ。束縛・糖衣の内側は展開先の意味どおり黙って流れる。
 
@@ -265,7 +266,7 @@ r.coverage[0].endMs;     // 覆域の排他終端（ms）・開端は null。lab
 
 ## テスト
 
-（47 ファイル・1089 本〔doctest 込み〕。下記の個別解説に加え、後発の
+（48 ファイル・1102 本〔doctest 込み〕。下記の個別解説に加え、後発の
 `test/empty-table.test.ts`〔ADR-45〕・`test/external.test.ts`〔ADR-46・35 本〕・
 `test/cycle-labels.test.ts`〔ADR-47〕・`test/split-parent.test.ts`〔ADR-48〕・
 `test/take.test.ts`／`test/takelast.test.ts`〔ADR-49/52〕・`test/hour-window.test.ts`〔ADR-50〕・

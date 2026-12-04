@@ -236,7 +236,7 @@ calendar, cut by the National Astronomical Observatory of Japan's new-moon data.
 
 **Version 1.1 (2026-11-04, 1.1.0): 1.0 is frozen; 2 additive extensions (`labelOrdinal`, `since`/`before`); 1.0 addenda through no. 29 (1.0.12) reflected.** Semantics, the operator family, grammar (EBNF), and lexis are
 frozen; naming is final for every 1.0 word (the last placeholder `shiftBoundary` was settled as `rephase` on 2026-07-26), and 1.1 adds `labelOrdinal`, `since` and `before` ([record](spec/CHANGELOG.md#v1-1), Japanese). Expressiveness
-is validated against 20 well-known schedule families and by a reference implementation (1089 tests),
+is validated against 20 well-known schedule families and by a reference implementation (1102 tests),
 including cross-checks against the official ephemeris of the National Astronomical Observatory of Japan.
 
 | Directory | Contents |
